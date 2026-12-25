@@ -1,0 +1,170 @@
+{
+  "call_hours": [
+    9,
+    17
+  ],
+  "max_no_answer": 4,
+  "call_after_email_days": 3,
+  "review_calls_per_type": 50,
+  "words": {
+    "opener": [
+      8,
+      45
+    ],
+    "email_subject": [
+      2,
+      9
+    ],
+    "email_body": [
+      25,
+      110
+    ]
+  },
+  "opt_out": "If you don't want emails from me, reply \"no\" and I won't write again.",
+  "niches": {
+    "agency": {
+      "label": "Agencies",
+      "check": "Open the website: do they sell websites to clients, and do they seem to have no developer?",
+      "call_script": {
+        "hello": "Hi, is this {company}? My name is {me}. I'm calling from India. This is a sales call, do you have 30 seconds?",
+        "opener": "We are a small team that builds websites from an agency's own designs. You keep the client and we stay in the background.",
+        "ask": "When a website build gets stuck in your queue, who handles it?"
+      },
+      "answers": [
+        [
+          "Send me an email",
+          "Sure. Which address is best, and who should I write to?"
+        ],
+        [
+          "How much is it?",
+          "It depends on the page. Send one design and we reply with a fixed price."
+        ],
+        [
+          "Can I see your work?",
+          "We are a new team, so we start with one small paid test. You see the page before you pay the second half."
+        ],
+        [
+          "We have developers",
+          "Good to hear. Do they ever have more work than time? If not, I'll leave you to it."
+        ],
+        [
+          "Why India?",
+          "That's where we live. We agree the scope, price and date in writing before we start."
+        ]
+      ],
+      "email": {
+        "subject": "Website builds for {company}",
+        "body": "We are a small team in India that builds websites and landing pages from an agency's own designs. You keep the client, and we stay in the background.\n\nIf you have one page waiting, send it over. We will reply with a fixed price and a delivery date.\n\nIs there a page we could look at?"
+      }
+    },
+    "trades": {
+      "label": "Roofing and AC",
+      "check": "Look at their website on your phone. Is it old or broken, or hard to ask for a quote on? If yes, keep it. If it looks good, skip it.",
+      "call_script": {
+        "hello": "Hi, is this {company}? My name is {me}. I'm calling from India. This is a sales call, do you have 30 seconds?",
+        "opener": "We are a small team that builds websites. For a company like yours, we would make a page where a customer can ask for a quote from their phone, and your office gets it straight away.",
+        "ask": "When someone wants a quote from you today, how do they usually ask for it?"
+      },
+      "answers": [
+        [
+          "Send me an email",
+          "Sure. Which address is best, and who should I write to?"
+        ],
+        [
+          "How much is it?",
+          "It depends on the pages. We look at what you have and send one fixed price in writing."
+        ],
+        [
+          "We already have a website",
+          "Good. Do people ask for quotes through it, or do they mostly call?"
+        ],
+        [
+          "We have enough work",
+          "Good to hear. Is it easy for your office to keep track of the quote requests? If yes, I'll leave you to it."
+        ],
+        [
+          "Will this get us more customers?",
+          "I can't promise that. What we build makes it easier to ask you for a quote, and your office sees each request."
+        ],
+        [
+          "Can I see your work?",
+          "We are a new team, so we start small. You see the page before you pay the second half."
+        ],
+        [
+          "Why India?",
+          "That's where we live and where the work is done. We agree the scope, price and date in writing before we start."
+        ]
+      ],
+      "email": {
+        "subject": "Quote requests at {company}",
+        "body": "We are a small team in India that builds websites. For a roofing or air conditioning company, we make a page where a customer can ask for a quote from their phone, and your office gets the request straight away.\n\nIf you want, tell me how people ask you for quotes today. I will reply with what we would build and one fixed price.\n\nWho looks after the website at {company}?"
+      }
+    }
+  },
+  "banned_phrases": [
+    "hope this finds you well",
+    "game-changer",
+    "game changer",
+    "synergy",
+    "revolutionise",
+    "revolutionize",
+    "AI-powered",
+    "full-stack",
+    "leverage",
+    "delve",
+    "quick question",
+    "just bumping",
+    "circling back",
+    "touch base",
+    "cutting-edge",
+    "seamless",
+    "free",
+    "discount",
+    "cheap",
+    "cheaper",
+    "cheapest",
+    "gift",
+    "bonus",
+    "special price",
+    "special offer"
+  ],
+  "office_types": [
+    "graphic_design",
+    "advertising_agency",
+    "marketing",
+    "web_design",
+    "design",
+    "design_studio"
+  ],
+  "auto": {
+    "thinking_per_day": 12,
+    "batch": 8,
+    "keep_ready": 20,
+    "retry_minutes": 30,
+    "models": {
+      "qualify": [
+        "gpt-6.1-terra",
+        "medium"
+      ]
+    },
+    "places": {
+      "agency": [
+        "Toronto, Canada",
+        "Vancouver, Canada",
+        "San Francisco, United States",
+        "San Diego, United States",
+        "Melbourne, Australia",
+        "Sydney, Australia",
+        "Auckland, New Zealand"
+      ],
+      "trades": [
+        "San Diego County",
+        "Sacramento County"
+      ]
+    },
+    "keep_unchecked": 40
+  },
+  "us_states": [
+    "US-CA"
+  ]
+}

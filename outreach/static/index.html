@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OutreachOS</title>
+<style>
+@font-face{font-family:Schibsted;src:url(/font.woff2) format("woff2");font-weight:400 800;font-display:swap}
+:root{color-scheme:light;--bg:#e9edf1;--face:#fff;--soft:#f3f5f8;--ink:#111820;--mute:#566370;--line:#d5dce3;
+ --go:#0a7345;--go-ink:#fff;--open:#ffd94a;--open-ink:#332800;--night:#25334f;--stop:#b0261c;--on:#111820;--on-ink:#fff;
+ --shade:0 1px 0 rgba(25,28,33,.03),0 0 0 1px rgba(25,28,33,.09),0 2px 3px -1px rgba(0,0,0,.09)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0d1217;--face:#161d25;--soft:#1e2731;--ink:#e9eef3;--mute:#9babb9;
+ --line:#2c3743;--go:#43cc8d;--go-ink:#04130c;--open:#f2c93a;--open-ink:#2a2100;--night:#41557f;--stop:#ff8d82;--on:#e9eef3;--on-ink:#111820;
+ --shade:0 0 0 1px rgba(255,255,255,.08)}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Schibsted,system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column}
+h1,h2,h3,p{margin:0}
+h1{font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
+h2{font-size:15px;font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+button,a.btn{border:0;border-radius:8px;background:var(--soft);padding:9px 14px;min-height:40px;font-weight:600;cursor:pointer;text-decoration:none;
+ color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:inset 0 0 0 1px var(--line);transition:background .12s}
+button:hover,a.btn:hover{background:var(--line)}
+button:active,a.btn:active{transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:default}
+.main,a.main{background:var(--on);color:var(--on-ink);box-shadow:none}.main:hover,a.main:hover{background:var(--on);opacity:.86}
+a.call{background:var(--go);color:var(--go-ink);box-shadow:none;font-size:17px;padding:11px 24px}a.call:hover{background:var(--go);opacity:.88}
+.plain{background:none;box-shadow:none;color:var(--mute);padding:9px 10px}.plain:hover{color:var(--ink);background:var(--soft)}
+.stop{color:var(--stop)}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+input,select,textarea{width:100%;border:1px solid var(--line);background:var(--face);border-radius:8px;padding:9px 11px;min-height:40px}
+textarea{resize:vertical;line-height:1.5}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute)}
+label>input,label>select,label>textarea{margin-top:4px;font-size:15px;font-weight:400;color:var(--ink)}
+a{color:inherit;text-underline-offset:3px}
+.mute{color:var(--mute)}.small{font-size:13px}.num{font-variant-numeric:tabular-nums}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+header{display:flex;align-items:center;gap:14px;padding:10px 20px 8px}
+header b{font-size:17px;font-weight:800;letter-spacing:-.02em}
+#search{max-width:300px;margin-left:8px}
+header .gap{flex:1}
+#agent i{width:9px;height:9px;border-radius:50%;background:var(--mute)}
+#agent.on i{background:var(--go)}#agent.busy i{animation:beat 1.2s ease-in-out infinite}
+@keyframes beat{50%{opacity:.25}}
+
+#flow{display:flex;margin:0 20px;background:var(--face);border-radius:12px;box-shadow:var(--shade);overflow-x:auto;flex:none;padding:4px}
+#flow button{flex:1 0 112px;background:none;box-shadow:none;border-radius:9px;padding:7px 10px 8px 14px;display:grid;grid-template-columns:auto 1fr;gap:0 9px;
+ justify-content:start;text-align:left;position:relative;align-items:center}
+#flow button:hover{background:var(--soft)}
+#flow button strong{font-size:23px;line-height:1;font-weight:700;grid-row:span 2;min-width:22px;font-variant-numeric:tabular-nums}
+#flow button span{font-weight:700;line-height:1.2}
+#flow button small{font-weight:400;font-size:12.5px;color:var(--mute);line-height:1.2}
+#flow button+button::before{content:"";position:absolute;left:-4px;top:50%;width:7px;height:7px;border:solid var(--mute);border-width:1.5px 1.5px 0 0;transform:translateY(-50%) rotate(45deg)}
+#flow [aria-current]::before,#flow [aria-current]+button::before{visibility:hidden}
+#flow [aria-current]{background:var(--on)!important;color:var(--on-ink)}
+#flow [aria-current] small{color:inherit;opacity:.75}
+#hint{padding:10px 24px 9px;color:var(--mute)}
+
+main{flex:1;min-height:0;display:grid;grid-template-columns:350px minmax(0,1fr);gap:14px;padding:0 20px 18px}
+main>*{background:var(--face);border-radius:12px;box-shadow:var(--shade);min-height:0;overflow:auto}
+#side{display:flex;flex-direction:column}
+#list{overflow:auto;flex:1;padding:6px}
+#list button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;text-align:left;justify-content:stretch;background:none;box-shadow:none;padding:9px 11px;font-weight:400}
+#list button:hover{background:var(--soft)}
+#list button[aria-current]{background:var(--soft);box-shadow:inset 0 0 0 2px var(--on)}
+#list b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#list small{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#list small:nth-child(4){text-align:right}
+.tag{justify-self:end;font-size:12.5px;font-weight:600;border-radius:5px;padding:1px 7px;line-height:1.5;white-space:nowrap}
+.tag.open{background:var(--open);color:var(--open-ink)}.tag.now{background:var(--on);color:var(--on-ink)}.tag.off{color:var(--mute);padding-right:0;font-weight:400}
+
+#hours{padding:13px 16px 11px;border-bottom:1px solid var(--line)}
+#hours h2{margin-bottom:7px;display:flex;justify-content:space-between}#hours h2 span{font-weight:400}
+.zone{display:grid;grid-template-columns:82px 1fr;align-items:center;font-size:13px;height:21px}
+.track{position:relative;height:11px;border-radius:3px;background:var(--night);overflow:hidden}
+.track i{position:absolute;top:0;bottom:0;background:var(--open)}
+.ticks{display:flex;justify-content:space-between;margin-left:82px;font-size:12px;color:var(--mute)}
+
+#lead{display:flex;flex-direction:column;overflow:hidden}
+.body{flex:1;overflow:auto;padding:22px 26px 24px;min-height:0}
+.top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}
+.place{margin-top:6px;display:flex;gap:4px 10px;flex-wrap:wrap;align-items:center;color:var(--mute)}
+.dial{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin:18px 0 0}
+.dial strong{font-size:33px;line-height:1.1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-right:6px}
+.warn{margin-top:12px;padding:9px 13px;border-radius:8px;background:var(--soft);border-left:4px solid var(--night)}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(230px,1fr);gap:26px 34px;margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+.cols h2{margin-bottom:7px}.cols section+section{margin-top:22px}
+.say{font-size:18px;line-height:1.5;max-width:58ch}.say p+p{margin-top:11px}
+details{border-top:1px solid var(--line)}details:last-child{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:9px 2px;font-weight:600}details p{padding:0 2px 12px 17px;max-width:58ch}
+blockquote{margin:7px 0 0;padding-left:12px;border-left:3px solid var(--line);color:var(--mute);overflow-wrap:anywhere}
+.log{list-style:none;margin:0;padding:0;font-size:14px}.log li{padding:4px 0;overflow-wrap:anywhere;white-space:pre-line}
+.mail{display:grid;gap:11px;max-width:660px}
+pre{font:inherit;white-space:pre-wrap;margin:0}
+.foot{border-top:1px solid var(--line);padding:13px 26px 15px;background:var(--face)}
+.foot h2{margin-bottom:9px}
+.foot form{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.foot form label{flex:1 1 260px}
+.push{margin-left:auto}
+.empty{padding:26px 20px;color:var(--mute);max-width:44ch}.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}.empty button{margin-top:14px}
+#lead>.empty{margin:auto;text-align:center}
+
+#find{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:none;box-shadow:none;gap:14px;overflow:visible}
+#find>*{background:var(--face);border-radius:12px;box-shadow:var(--shade);padding:22px 26px;overflow:auto;min-height:0}
+#find h1{font-size:25px;margin-bottom:5px}#find h2{margin:24px 0 8px}
+.city{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
+#acts{list-style:none;margin:12px 0 0;padding:0}#acts li{display:grid;grid-template-columns:78px 1fr;padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#acts .error{color:var(--stop)}#acts .running{font-weight:700}
+
+dialog{border:0;border-radius:14px;background:var(--face);color:var(--ink);padding:24px 26px;width:min(500px,calc(100vw - 32px));max-height:calc(100dvh - 32px);
+ box-shadow:0 0 0 1px rgba(0,0,0,.08),0 24px 48px -12px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,15,20,.45)}
+dialog form{display:grid;gap:12px;margin-top:12px}dialog h2{font-size:20px}
+dialog table{width:100%;border-collapse:collapse;margin:12px 0}dialog td{padding:7px 0;border-bottom:1px solid var(--line)}dialog td:last-child{text-align:right;font-weight:700}
+#toast{position:fixed;left:50%;top:9px;transform:translateX(-50%);background:var(--on);color:var(--on-ink);padding:9px 10px 9px 18px;border-radius:10px;
+ display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px);box-shadow:0 12px 24px -12px rgba(0,0,0,.5);z-index:9;min-height:46px}
+dialog #toast{position:static;transform:none;margin-top:12px;max-width:none}
+#toast button{background:none;box-shadow:none;color:inherit;text-decoration:underline;min-height:30px;padding:3px 8px}
+#back{display:none}
+@media(max-width:1080px){.cols{grid-template-columns:1fr}main{grid-template-columns:290px minmax(0,1fr)}#today{display:none}}
+@media(max-width:760px){
+ body{height:auto;min-height:100dvh}
+ #agent span{display:none}
+ header{flex-wrap:wrap;padding:10px 14px;gap:6px}header .gap{flex:1}#search{order:9;max-width:none;margin:0}
+ #flow{margin:0 14px}#hint{padding:10px 16px}
+ main,#find{grid-template-columns:minmax(0,1fr)}main{padding:0 14px 90px}
+ main>*,#lead,#list{overflow:visible}
+ .picked #side,main:not(.picked) #lead{display:none}
+ #back{display:inline-flex;margin:0 0 10px -10px}
+ .body{padding:14px 16px 20px;overflow:visible}.foot{padding:13px 16px;border-radius:0 0 12px 12px}
+ .dial strong{font-size:28px;flex-basis:100%}.foot .row button{flex:1 1 42%}.push{margin-left:0}
+ #find>*{padding:18px 16px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <b>OutreachOS</b>
+ <input id="search" type="search" placeholder="Search all companies" aria-label="Search all companies">
+ <span class="gap"></span>
+ <button class="plain" id="today" title="See results"></button>
+ <button class="plain" id="agent"><i></i><span></span></button>
+ <button id="me">Your details</button>
+</header>
+<nav id="flow" aria-label="Steps"></nav>
+<p id="hint"></p>
+<main id="main"></main>
+<dialog id="dialog"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+const $=id=>document.getElementById(id);
+// Everything from websites goes in as text, never as HTML.
+const el=(tag,props={},...kids)=>{const n=document.createElement(tag);
+ for(const[k,v]of Object.entries(props)){if(v===false||v==null)continue;
+  if(k.startsWith('on'))n[k]=v;else if(k==='class')n.className=v;else if(k==='value')n.value=v;else n.setAttribute(k,v===true?'':v)}
+ n.append(...kids.flat().filter(k=>k!=null&&k!==false&&k!==''));return n};
+const btn=(text,onclick,cls,more)=>el('button',{type:'button',class:cls,onclick,...more},text);
+const field=(label,node)=>el('label',{},label,node);
+const link=(text,href,cls)=>el('a',{href,class:cls,target:'_blank',rel:'noopener noreferrer'},text);
+
+// The address is built when pressed, so it has the latest text.
+const share=(text,href,cls,after)=>{const a=link(text,'#',cls);a.onclick=()=>{a.href=href();after?.()};return a};
+
+const STEPS=[
+ ['find','Find','Agent','The agent finds companies and reads their websites. You only choose the places.'],
+ ['check','Check','Agent or you','Is this company worth a call? Keep sends it to Call. Skip removes it.'],
+ ['call','Call','You','Call the company on top, then press what happened. The next one opens by itself.'],
+ ['waiting','Waiting','Comes back alone','Nothing to do here. Each company returns to Call on its date.'],
+ ['interested','Interested','You','They want something. Pass it to your designer friend, or send a price.'],
+ ['design','Design','Your friend','Your friend is making the design. When it is ready, send it with a price.'],
+ ['deals','Deals','You','Price sent. Call them for an answer, then mark it won or lost.']];
+const SAID={keep:'Kept for calling',skip:'Skipped',no_answer:'No answer',callback:'Asked for a call back',asked_email:'Asked for an email',
+ emailed:'Email sent',interested:'Interested',not_interested:'Not interested',wrong_number:'Wrong number',design:'Passed to designer',
+ offer:'Price sent',won:'Won',lost:'Lost',do_not_contact:'Do not contact'};
+const ZONES={'America/New_York':'New York','America/Toronto':'Toronto','America/Chicago':'Chicago, Austin','America/Denver':'Denver','America/Phoenix':'Phoenix',
+ 'America/Los_Angeles':'Los Angeles, Portland','America/Vancouver':'Vancouver','America/Edmonton':'Calgary','America/Winnipeg':'Winnipeg','America/Halifax':'Halifax',
+ 'Australia/Sydney':'Sydney','Australia/Melbourne':'Melbourne','Australia/Brisbane':'Brisbane','Australia/Adelaide':'Adelaide','Australia/Perth':'Perth','Pacific/Auckland':'New Zealand'};
+const zoneName=tz=>(ZONES[tz]||tz.split('/').pop().replace(/_/g,' ')).split(',')[0];
+
+let S=null,step=location.hash.slice(1),picked=null,mode='',form='',dirty=false,drawn='';
+const type=x=>S.niches[x.niche];
+const lead=()=>S.leads.find(x=>x.id===picked);
+
+/* time */
+const fmt=(d,tz,o)=>new Intl.DateTimeFormat('en-GB',{timeZone:tz||undefined,...o}).format(d);
+const clock=(d,tz)=>fmt(d,tz,{hour:'numeric',minute:'2-digit',hour12:true}).toLowerCase();
+const day=(d,tz)=>fmt(d,tz,{weekday:'short',day:'numeric',month:'short'});
+const when=iso=>{const d=new Date(iso),t=new Date();
+ return(day(d)===day(t)?'today':day(d)===day(new Date(+t+864e5))?'tomorrow':day(d))+' '+clock(d)};
+const fakeUtc=(d,tz)=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d).map(x=>[x.type,x.value]));
+ return Date.parse(`${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}Z`)};
+const fromThere=(text,tz)=>{const want=Date.parse(text+'Z');let t=want;for(let i=0;i<2;i++)t+=want-fakeUtc(new Date(t),tz);return new Date(t)};
+const nextMorning=tz=>{const d=new Date(fakeUtc(new Date(),tz));do d.setUTCDate(d.getUTCDate()+1);while([0,6].includes(d.getUTCDay()));return d.toISOString().slice(0,10)+'T10:00'};
+const openAt=(d,tz)=>{const l=new Date(fakeUtc(d,tz)),h=l.getUTCHours();return l.getUTCDay()%6!==0&&h>=S.call_hours[0]&&h<S.call_hours[1]};
+const phone=p=>p.startsWith('+1')?p.replace(/^\+1(\d{3})(\d{3})/,'+1 $1 $2 '):p.startsWith('+614')?p.replace(/^\+61(\d{3})(\d{3})/,'+61 $1 $2 '):
+ p.replace(/^(\+6[14])(\d)(\d{3,4})(\d{4})$/,'$1 $2 $3 $4');
+
+/* server */
+async function post(path,body,done,undo){
+ try{const r=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json();if(!r.ok){toast(d.error);return false}}
+ catch{toast('The dashboard is not running. Start it again with ./os.sh dashboard');return false}
+ await load();if(done)toast(done,undo);return true}
+let hide;const box=$('toast');
+function toast(text,undo){const t=box;($('dialog').open?$('dialog'):document.body).append(t);
+ t.replaceChildren(text,...(undo?[btn('Undo',async()=>{t.hidden=true;if(await post('undo',{id:undo},'Undone')){const x=S.leads.find(l=>l.id===undo);open(x)}})]:[]));
+ t.style.paddingRight=undo?'':'18px';t.hidden=false;clearTimeout(hide);hide=setTimeout(()=>t.hidden=true,undo?9000:5000)}
+async function load(){
+ try{const r=await fetch('/api/state');if(!r.ok)throw 0;S=await r.json();if(!S.niches){$('hint').textContent='The program was updated. Close the dashboard (Ctrl+C) and start it again with ./os.sh dashboard';return}}
+ catch{$('hint').textContent='The dashboard is not running. Start it again with ./os.sh dashboard';return}
+ draw()}
+async function act(x,kind,more={}){
+ const all=shown(),i=all.findIndex(l=>l.id===x.id),next=all[i+1]||all[i-1];
+ if(!await post('act',{id:x.id,kind,...more},`${x.company}: ${SAID[kind].toLowerCase()}`,x.id))return;
+ // After an email address is noted, the email itself is the next thing to do.
+ if(kind==='asked_email'){mode='email';form='';dirty=false;return draw()}
+ const still=shown().some(l=>l.id===x.id);
+ pick(still||!next?null:next.id)}
+const copy=async(text,what)=>{try{await navigator.clipboard.writeText(text);toast(what+' copied')}catch{toast('Could not copy. Select the text and press Ctrl+C.')}};
+
+/* moving around */
+function go(s){step=s;$('search').value='';history.replaceState(0,'','#'+s);$('main').classList.remove('picked');pick(null)}
+function pick(id,tap){picked=id;mode=form='';dirty=false;drawn='';if(tap){$('main').classList.add('picked');if(innerWidth<=760)scrollTo(0,0)}draw()}
+function open(x){step=STEPS.some(s=>s[0]===x.step)?x.step:step;history.replaceState(0,'','#'+step);pick(x.id)}
+function shown(){const q=$('search').value.trim().toLowerCase();
+ return q?S.leads.filter(x=>[x.company,x.city,x.contact_name,x.phone,x.email,x.website].join(' ').toLowerCase().includes(q)):S.leads.filter(x=>x.step===step)}
+
+/* drawing */
+function draw(){
+ const n=s=>S.leads.filter(x=>x.step===s).length;
+ if(!STEPS.some(s=>s[0]===step))step=n('call')?'call':n('check')?'check':'find';
+ const t=S.stats.today,a=S.auto,q=$('search').value.trim();
+ $('today').textContent=`Today: ${t.calls} calls, ${t.talks} talks, ${t.interested} interested`;
+ $('agent').className='plain'+(a.on?' on':'')+(a.now?' busy':'');
+ $('agent').title='What the agent is doing';$('agent').setAttribute('aria-label',a.now||(a.on?'Agent is on':'Agent is paused'));
+ $('agent').lastChild.textContent=a.now||(a.on?'Agent is on':'Agent is paused');
+ $('me').textContent=S.me.name||'Your details';
+ const at=$('flow').scrollLeft,held=$('flow').contains(document.activeElement)&&document.activeElement.dataset.s;
+ $('flow').replaceChildren(...STEPS.map(([id,name,who])=>el('button',{type:'button','data-s':id,'aria-current':id===step&&!q?'step':null,onclick:()=>go(id)},
+  el('strong',{},id==='find'?S.stats.total:n(id)),el('span',{},name),el('small',{},who))));
+ $('flow').scrollLeft=at;if(held)$('flow').querySelector(`[data-s=${held}]`).focus();
+ $('hint').textContent=q?`Search results for “${q}”`:STEPS.find(s=>s[0]===step)[3];
+ step==='find'&&!q?drawFind():drawLeads()}
+
+function drawLeads(){
+ const main=$('main');
+ if(!$('side')){main.replaceChildren(el('div',{id:'side'},el('div',{id:'hours'}),el('div',{id:'list'})),el('section',{id:'lead','aria-label':'Company'}));drawn=''}
+ const all=shown();
+ if(!all.some(x=>x.id===picked)&&!dirty){picked=all[0]?.id??null;mode=form='';if(!all.length)main.classList.remove('picked')}
+ drawHours(all);
+ const list=$('list'),top=list.scrollTop,held=list.contains(document.activeElement)&&document.activeElement.dataset.id;
+ list.replaceChildren(...(all.length?all.map(row):[empty()]));list.scrollTop=top;
+ if(held)list.querySelector(`[data-id="${held}"]`)?.focus();
+ const x=lead(),sign=JSON.stringify([x,mode,form,step,S.me]);
+ if(sign!==drawn&&!dirty){const old=$('lead').querySelector('.body')?.scrollTop||0,same=$('lead').dataset.id===String(picked);
+  drawn=sign;$('lead').dataset.id=picked;$('lead').replaceChildren(...(x?drawLead(x):[el('div',{class:'empty'},'Choose a company on the left.')]));
+  if(same&&x)$('lead').querySelector('.body').scrollTop=old}
+ const c=$('there');if(c&&x)c.textContent=clock(new Date(),x.tz)+' there'}
+
+function row(x){
+ let tag='',cls='off',sub='';
+ if(x.step==='call'){
+  [tag,cls]=x.promised&&x.history[0]?.kind==='asked_email'?['Send email','now']:x.promised&&x.next_at&&x.history[0]?.kind==='callback'?['Call back','now']:
+   !x.phone?['No number','off']:x.open?['Open now','open']:x.open===false?['Closed','off']:['Time unknown','off'];
+  if(x.open===false&&cls==='off'&&x.phone)sub=when(x.opens)}
+ else if(x.step==='waiting')tag=when(x.next_at);
+ else if(x.step==='check')tag=x.phone?'':'No number';
+ else if(x.step==='closed'){tag={rejected:'Skipped',lost:'Closed',stopped:'Do not contact'}[x.stage]}
+ else if(x.stage==='won'){tag='Won';cls='open'}
+ else if(x.due){tag='Call back';cls='now'}
+ return el('button',{type:'button','data-id':x.id,'aria-current':x.id===picked?'true':null,onclick:()=>pick(x.id,true)},
+  el('b',{},x.company),el('span',{class:'tag '+cls},tag),el('small',{},[x.city||x.country,type(x).label].join(' · ')),el('small',{},sub))}
+
+function empty(){
+ const say=(title,text,label,to)=>el('div',{class:'empty'},el('b',{},title),text,label&&el('div',{},btn(label,()=>go(to))));
+ if($('search').value.trim())return say('No match','Try a shorter word.');
+ const n=S.leads.filter(x=>x.step==='check').length;
+ return{call:n?say('No one to call yet',`${n} companies are waiting for a yes or no.`,'Go to Check','check'):say('No one to call yet','Let the agent find companies first.','Go to Find','find'),
+  check:say('Nothing to check','New companies show up here after the agent finds them.','Go to Find','find'),
+  waiting:say('Nothing waiting','Call backs and second tries show up here.'),interested:say('No one yet','When someone says yes on a call, press Interested.'),
+  design:say('Nothing with your friend','Pass an interested company to your designer friend and it shows up here.'),
+  deals:say('No deals yet','Companies show up here after you send a price.')}[step]}
+
+function drawHours(all){
+ const box=$('hours');box.hidden=step!=='call'||!!$('search').value.trim();if(box.hidden)return;
+ const zones=[...new Set(all.map(x=>x.tz).filter(Boolean))],start=Math.floor(Date.now()/18e5)*18e5;
+ if(!zones.length){box.hidden=true;return}
+ const bars=zones.map(tz=>({tz,on:[...Array(48).keys()].filter(i=>openAt(new Date(start+i*18e5),tz))})).sort((a,b)=>(a.on[0]??99)-(b.on[0]??99)).slice(0,6);
+ box.replaceChildren(el('h2',{},'When offices are open',el('span',{class:'mute small'},'your time')),
+  ...bars.map(({tz,on})=>{const t=el('div',{class:'track',role:'img','aria-label':on.length?`Opens ${when(new Date(start+on[0]*18e5))}`:'Closed for the next 24 hours'});
+   for(const i of on)t.append(el('i',{style:`left:${i/.48}%;width:${1/.48+.3}%`}));
+   return el('div',{class:'zone'},zoneName(tz),t)}),
+  el('div',{class:'ticks num'},...[0,6,12,18,24].map(h=>el('span',{},h?fmt(new Date(start+h*36e5),'',{hour:'numeric',hour12:true}).replace(' ','').toLowerCase():'Now'))))}
+
+const editor=(x,key,node)=>{node.value=x[key]||'';node.onchange=()=>{dirty=false;post('edit',{id:x.id,fields:{[key]:node.value}},'Saved')};return node};
+const google=x=>'https://www.google.com/search?q='+encodeURIComponent(`"${x.company}" ${x.city}`);
+const asked=x=>x.history.find(h=>h.kind==='interested')?.note||'';
+
+function drawLead(x){
+ const call=['call','waiting'].includes(x.step),email=x.history[0]?.kind==='asked_email';
+ const m=mode||(email?'email':'call'),owner=x.contact_name?`"${x.contact_name}" "${x.company}"`:`owner "${x.company}"`;
+ const head=[btn('← Back to list',()=>$('main').classList.remove('picked'),'plain',{id:'back'}),
+  el('div',{class:'top'},el('div',{},el('h1',{},x.company),
+   el('p',{class:'place'},[x.city,x.country].filter(Boolean).join(', '),el('span',{},type(x).label),x.tz&&el('span',{id:'there'}),
+    x.open?el('span',{class:'tag open'},'Open now'):null,x.contact_name&&el('span',{},`Ask for ${x.contact_name}${x.contact_role?', '+x.contact_role:''}`))),
+   el('div',{class:'row',style:'flex-wrap:nowrap'},x.website?link('Website',x.website,'btn'):x.step!=='closed'&&link('Search Google',google(x),'btn'),
+    btn('Edit',()=>editLead(x),'plain')))];
+ if(x.step!=='closed')head.push(el('div',{class:'dial'},
+  x.phone?[el('strong',{},phone(x.phone)),x.step!=='check'&&el('a',{class:'btn call',href:'tel:'+x.phone},'Call'),btn('Copy number',()=>copy(x.phone,'Number'))]
+   :[el('span',{class:'mute'},'No phone number found. Look on their website.'),btn('Add number',()=>editLead(x))],
+  x.step!=='check'&&btn(m==='email'?'Show call script':'Write email',()=>{mode=m==='email'?'call':'email';dirty=false;draw()})));
+ if(x.phone&&x.open===false&&call)head.push(el('p',{class:'warn'},`Their office is closed now. It opens ${when(x.opens)} your time.`));
+ if(x.phone&&x.open==null&&x.step!=='closed'&&x.step!=='check')head.push(el('p',{class:'warn'},'We do not know their time zone. Press Edit and choose it.'));
+ const why=el('section',{},el('h2',{},'Why this company'),el('p',{},x.fit_reason||(x.step==='check'?'Not checked yet. '+type(x).check:'You kept it by hand.')),
+  x.step!=='closed'&&!x.website&&el('p',{class:'warn'},'We did not find their website. Press Search Google, check that the phone number matches, then add the address here.',el('div',{style:'margin-top:8px'},btn('Add website',()=>editLead(x)))),
+  x.site_status.startsWith('failed')&&el('p',{class:'warn'},'Their website did not open for us. Open it yourself before you say anything about it.'),
+  x.checks.length>0&&el('div',{style:'margin-top:9px'},el('b',{},'Quick website check'),x.checks.map(c=>el('div',{},c)),el('div',{class:'mute small'},'Look yourself before you mention any of this.')),
+  x.about&&el('blockquote',{style:'max-height:210px;overflow:auto;white-space:pre-line'},x.about),
+  x.evidence_quote&&el('blockquote',{},`“${x.evidence_quote}”`,el('div',{class:'small'},'From their website')),
+  el('p',{class:'small',style:'margin-top:9px'},link('Look for the owner on LinkedIn','https://www.linkedin.com/search/results/people/?keywords='+encodeURIComponent(owner))));
+ const notes=editor(x,'notes',el('textarea',{rows:3,placeholder:'Names, what they said, anything useful'}));
+ const log=x.history.length?el('section',{},el('h2',{},'History'),el('ul',{class:'log'},x.history.map(h=>el('li',{},`${day(new Date(h.at))}: ${SAID[h.kind]}${h.note&&h.kind!=='design'?'. '+h.note:''}`))),
+  btn('Undo last step',async()=>{if(await post('undo',{id:x.id},'Undone')){const y=S.leads.find(l=>l.id===x.id);open(y)}},'plain small',{style:'margin-left:-10px'})):null;
+ const left=x.step==='check'||x.step==='closed'?why:m==='email'?mail(x):el('div',{},
+  !call&&el('section',{},el('h2',{},'What they want'),el('p',{class:'say'},asked(x)||'Nothing noted. Write it in Notes.')),
+  call&&el('section',{},el('h2',{},'Say this'),!S.me.name&&el('p',{class:'small',style:'margin-bottom:8px'},btn('Add your name to this script',details)),el('div',{class:'say'},x.say.map(t=>el('p',{},t)))),
+  call&&el('section',{},el('h2',{},'If they say'),type(x).answers.map(([q,a])=>el('details',{},el('summary',{},q),el('p',{},a)))));
+ const body=el('div',{class:'body',oninput:()=>dirty=true},head,el('div',{class:'cols'},left,
+  el('div',{},left!==why&&why,el('section',{},el('h2',{},'Notes'),notes),log)));
+ const f=foot(x);return f?[body,f]:[body]}
+
+function mail(x){
+ if(x.email_block)return el('section',{},el('h2',{},'Email'),el('p',{class:'say'},x.email_block),el('div',{class:'row',style:'margin-top:12px'},
+  !S.me.name||!S.me.address?btn('Fill in your details',details,'main'):x.step!=='closed'&&!x.email&&btn('Add email address',()=>editLead(x))));
+ const to=el('input',{value:x.email,readonly:true}),sub=el('input',{value:x.mail_subject}),text=el('textarea',{rows:11});text.value=x.mail_body;
+ const sent=el('div',{class:'row',hidden:true},el('span',{},'Did you press Send in Gmail?'),btn('Yes, sent',()=>act(x,'emailed',{note:sub.value}),'main'));
+ return el('section',{class:'mail'},field('To',to),field('Subject',sub),field('Message',text),el('pre',{class:'mute small'},x.mail_end),
+  el('div',{class:'row'},share('Open in Gmail',()=>'https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(x.email)+'&su='+encodeURIComponent(sub.value)+'&body='+encodeURIComponent(text.value+'\n\n'+x.mail_end),'btn main',()=>sent.hidden=false),
+   btn('Copy text',()=>{copy(text.value+'\n\n'+x.mail_end,'Email');sent.hidden=false})),sent)}
+
+function foot(x){
+ const show=f=>()=>{form=f;dirty=false;draw();$('lead').querySelector('.foot input,.foot textarea')?.focus()};
+ const box=(title,...kids)=>el('div',{class:'foot',oninput:()=>dirty=true},title&&el('h2',{},title),...kids);
+ const ask=(title,label,node,save,send)=>box(title,el('form',{onsubmit:e=>{e.preventDefault();send(node.value)}},field(label,node),el('button',{class:'main'},save),btn('Cancel',show(''),'plain')));
+ if(form==='callback'){
+  if(!x.tz)return box('Choose their time zone first',el('div',{class:'row'},btn('Choose time zone',()=>editLead(x),'main'),btn('Cancel',show(''),'plain')));
+  const at=el('input',{type:'datetime-local',required:true,value:nextMorning(x.tz)}),mine=el('span',{class:'small'}),tell=()=>mine.textContent=at.value?` = ${when(fromThere(at.value,x.tz))} for you`:'';
+  at.addEventListener('input',tell);tell();
+  const f=ask('When should you call back?',el('span',{},`Their time in ${zoneName(x.tz)}`,mine),at,'Save call back',v=>act(x,'callback',{when:v}));return f}
+ if(form==='asked_email')return ask('Where should the email go?','Email address they gave you',el('input',{type:'email',required:true,value:x.email}),'Save and write email',v=>act(x,'asked_email',{email:v}));
+ if(form==='interested')return ask('Good. What do they want?','A few words, your friend will read this',el('input',{required:true,maxlength:500,placeholder:'Quote page for their website, needed by March'}),'Save as interested',v=>act(x,'interested',{note:v}));
+ if(form==='design'){
+  const t=el('textarea',{rows:6});t.value=`New design job\nCompany: ${x.company}\nWebsite: ${x.website||'none'}\nThey want: ${asked(x)||x.notes}\nNeeded by: `;
+  return box('Send this to your designer friend',t,el('div',{class:'row',style:'margin-top:10px'},share('Open WhatsApp',()=>'https://wa.me/?text='+encodeURIComponent(t.value),'btn'),btn('Copy',()=>copy(t.value,'Brief')),
+   btn('Sent to my friend',()=>act(x,'design',{note:t.value}),'main'),btn('Cancel',show(''),'plain')))}
+ const more=[btn('Call back',show('callback')),btn('Lost',()=>act(x,'lost'),'plain push'),btn('Do not contact',()=>act(x,'do_not_contact'),'plain stop')];
+ if(x.step==='check')return box('Worth a call?',el('div',{class:'row'},btn('Keep',()=>act(x,'keep'),'main'),btn('Skip',()=>act(x,'skip'))));
+ if(x.step==='interested')return box('Next',el('div',{class:'row'},btn('Pass to designer',show('design'),'main'),btn('No design needed, price sent',()=>act(x,'offer')),more));
+ if(x.step==='design')return box('Is the design back?',el('div',{class:'row'},btn('Yes, sent it with a price',()=>act(x,'offer'),'main'),more));
+ if(x.stage==='offer')return box('What did they decide?',el('div',{class:'row'},btn('Won',()=>act(x,'won'),'main'),more));
+ if(['call','waiting'].includes(x.step))return box('What happened?',el('div',{class:'row'},btn('No answer',()=>act(x,'no_answer')),btn('Call back later',show('callback')),
+  btn('Wants an email',show('asked_email')),btn('Interested',show('interested'),'main'),btn('Not interested',()=>act(x,'not_interested')),
+  btn('Wrong number',()=>act(x,'wrong_number'),'plain push'),btn('Do not contact',()=>act(x,'do_not_contact'),'plain stop')))}
+
+function drawFind(){
+ const a=S.auto,main=$('main'),sign=JSON.stringify(a);
+ if($('find')&&(drawn===sign||$('find').contains(document.activeElement)&&document.activeElement.value))return;
+ drawn=sign;picked=null;
+ const city=el('input',{placeholder:'City, Country','aria-label':'City and country',required:true});
+ const county=el('select',{'aria-label':'California county'},S.counties.filter(c=>!a.places.some(p=>p.place===c+' County')).map(c=>el('option',{},c)));
+ const group=(niche,note,node,said)=>[el('h2',{},S.niches[niche].label),el('p',{class:'mute small',style:'margin-bottom:8px'},note),
+  el('form',{class:'row',style:'margin-bottom:8px;flex-wrap:nowrap',onsubmit:async e=>{e.preventDefault();const v=node.value;if(node===city)node.value='';if(!await post('place',{place:v,type:niche},said))node.value=v}},node,el('button',{},'Add')),
+  ...a.places.filter(p=>p.niche===niche).map(p=>el('div',{class:'city'},p.place,el('span',{class:'mute num'},p.found==null?'Next':`${p.found} found`)))];
+ main.classList.remove('picked');
+ main.replaceChildren(el('div',{id:'find'},
+  el('section',{},el('h1',{},a.on?(a.now||'The agent is on'):'The agent is paused'),
+   el('p',{class:'mute'},a.on?(a.why||'It works while this dashboard is open.'):'Press Start. It searches the places below, reads each website and looks for a phone number.'),
+   el('div',{class:'row',style:'margin-top:14px'},btn(a.on?'Pause':'Start',()=>post('auto',{on:!a.on}),a.on?'':'main'),btn('Add a company by hand',addLead)),
+   !a.codex&&el('p',{class:'warn'},'Codex is not logged in. Finding companies still works, and you choose who to call in Check. To let the agent choose, run “codex login” in a terminal.'),
+   a.stuck>0&&el('p',{class:'warn'},`The agent could not decide on ${a.stuck} companies. They wait for you in Check.`),
+   group('trades','From California\'s licence list, with phone numbers. Many need you to look up the website.',county,'County added'),
+   group('agency','Design and marketing agencies, from OpenStreetMap. In the US, only California for now.',city,'City added')),
+  el('section',{},el('h1',{},'What the agent did'),el('p',{class:'mute'},`Codex was used ${a.thinking} of ${a.limit} times today.`),
+   a.activity.length?el('ul',{id:'acts'},a.activity.map(e=>el('li',{class:e.status},el('span',{class:'mute'},clock(new Date(e.at))),e.text))):el('div',{class:'empty',style:'padding-left:0'},'Nothing yet. Each step shows up here while it works.'))))}
+
+/* dialogs */
+function dialog(title,...kids){const d=$('dialog');d.replaceChildren(el('h2',{},title),...kids);d.showModal()}
+const zoneSelect=v=>{const s=el('select',{},el('option',{value:''},'Not known'),Object.entries(ZONES).map(([k,t])=>el('option',{value:k},t)));
+ if(v&&!ZONES[v])s.append(el('option',{value:v},zoneName(v)));s.value=v;return s};
+const buttons=save=>el('div',{class:'row'},el('button',{class:'main'},save),btn('Cancel',()=>$('dialog').close(),'plain'));
+function details(){
+ const n=el('input',{value:S.me.name,required:true,maxlength:80}),a=el('textarea',{rows:2,required:true,maxlength:200});a.value=S.me.address;
+ dialog('Your details',el('p',{class:'mute',style:'margin-top:6px'},'Your name goes in the call script. Name and postal address go at the end of every email, because the law asks for it.'),
+  el('form',{onsubmit:async e=>{e.preventDefault();if(await post('me',{name:n.value,address:a.value},'Saved'))$('dialog').close()}},field('Your name',n),field('Postal address',a),buttons('Save')))}
+function editLead(x){
+ const v={website:el('input',{value:x.website,placeholder:'theirname.com'}),contact_name:el('input',{value:x.contact_name}),phone:el('input',{value:x.phone,placeholder:'+1 416 555 0100'}),email:el('input',{value:x.email,type:'email'}),tz:zoneSelect(x.tz)};
+ dialog(x.company,el('form',{onsubmit:async e=>{e.preventDefault();dirty=false;if(await post('edit',{id:x.id,fields:Object.fromEntries(Object.entries(v).map(([k,n])=>[k,n.value]))},'Saved'))$('dialog').close()}},
+  field('Website',v.website),field('Person to ask for',v.contact_name),field('Phone',v.phone),field('Email',v.email),field('Their time is the same as in',v.tz),buttons('Save')))}
+function addLead(){
+ const v={niche:el('select',{},Object.entries(S.niches).map(([k,n])=>el('option',{value:k},n.label))),company:el('input',{required:true}),website:el('input',{placeholder:'theirname.com'}),phone:el('input',{placeholder:'+1 416 555 0100'}),city:el('input'),
+  country:el('select',{},['Canada','United States','Australia','New Zealand','Other'].map(c=>el('option',{},c))),tz:zoneSelect('')};
+ dialog('Add a company',el('form',{onsubmit:async e=>{e.preventDefault();if(await post('add',Object.fromEntries(Object.entries(v).map(([k,n])=>[k,n.value])),'Added. It is in Check.')){$('dialog').close();go('check')}}},
+  field('Type',v.niche),field('Company',v.company),field('Website',v.website),field('Phone',v.phone),field('City',v.city),field('Country',v.country),el('p',{class:'mute small'},'In the US, call only California for now. Some other states ask callers to register first.'),field('Their time is the same as in',v.tz),buttons('Add')))}
+function results(){const c=S.stats.companies;
+ dialog('Results so far',el('p',{style:'margin-top:6px'},S.stats.advice),el('table',{},[['Companies called',c.called],['Talked to someone',c.talked],['Emailed',c.emailed],['Interested',c.interested],
+  ['Passed to designer',c.design],['Price sent',c.offer],['Won',c.won],...S.stats.types.map(t=>[`${t.label}: called / interested`,`${t.called} / ${t.interested}`])].map(([k,v])=>el('tr',{},el('td',{},k),el('td',{class:'num'},v)))),btn('Close',()=>$('dialog').close()))}
+
+$('dialog').onclose=()=>document.body.append(box);
+$('me').onclick=details;$('today').onclick=results;$('agent').onclick=()=>go('find');
+$('search').oninput=()=>{picked=null;dirty=false;mode=form='';draw()};
+load();setInterval(()=>document.hidden||load(),4000);
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+name = "checker"
+description = "Independent check of qualify decisions, messages, research or samples before a person sees them."
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
+developer_instructions = """
+Try to prove the work wrong. Check every factual claim against its evidence or link.
+For openers and emails also check: sounds like a real person, easy to say aloud, no claim about work we have not done.
+Return only real problems, each with the item id, the exact words and the fix. If there are none, say so. Do not edit files.
+"""

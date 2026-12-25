@@ -1,0 +1,9 @@
+data/
+.env
+*.db
+*.db-*
+__pycache__/
+# The repo is public. The original plan and images stay on this computer.
+*.pdf
+Gemini_Generated_Image*
+.playwright-mcp/
