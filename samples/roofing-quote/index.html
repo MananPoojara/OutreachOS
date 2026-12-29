@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Fernway Roofing (sample project)</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M2 20 16 6l14 14' fill='none' stroke='%2330424f' stroke-width='6'/></svg>">
+<link rel="stylesheet" href="style.css">
+<style>
+.hero{background:linear-gradient(var(--sky),var(--haze) 78%,#8fa58a 78%,#8fa58a)}
+.hero .cols{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:48px;align-items:end;padding-bottom:44px}
+.pitch h1{font-size:clamp(36px,4.2vw,56px);max-width:16ch}
+.pitch p{margin-top:16px;max-width:42ch;font-size:19px;text-wrap:balance}
+.house{display:block;width:100%;height:auto;margin-top:20px}
+.zone{cursor:pointer}
+.zone .lit{fill:var(--sun);opacity:0;transition:opacity .2s}
+.zone:hover .lit{opacity:.45}
+.zone.on .lit{opacity:.9}
+.zone .dot{fill:#fff;stroke:var(--ink);stroke-width:4;transition:fill .2s}
+.zone.on .dot{fill:var(--sun)}
+.zone:not(.on) .ring{animation:ring 2.6s ease-out infinite}
+.ring{fill:none;stroke:#fff;stroke-width:3;opacity:0;transform-box:fill-box;transform-origin:center}
+@keyframes ring{0%{opacity:.9;transform:scale(1)}70%,100%{opacity:0;transform:scale(2.1)}}
+.card{background:#fff;border-radius:10px;padding:26px;box-shadow:0 18px 40px -18px #15242e66}
+.card h2{font-size:25px}
+fieldset{border:0;margin:20px 0 0;padding:0;min-width:0}
+legend,.field span{font-weight:650;font-size:15px;padding:0}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.picks label{position:relative;cursor:pointer}
+.picks input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.picks span{display:block;padding:9px 13px;border:1.5px solid var(--line);border-radius:6px;font-size:15px;line-height:1.3}
+.picks label:hover span{border-color:var(--ink)}
+.picks input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
+.picks input:focus-visible+span{outline:3px solid var(--sun);outline-offset:2px}
+.pair{display:grid;grid-template-columns:1fr 110px;gap:12px}
+.field{display:block;margin-top:14px}
+.field input{display:block;width:100%;height:46px;margin-top:5px;padding:0 12px;border:1.5px solid #8496a1;border-radius:6px;font:400 17px Archivo,sans-serif;color:var(--ink);background:#fff}
+.field small{color:var(--soft);font-weight:400}
+.field input[aria-invalid=true]{border-color:var(--red)}
+.bad{color:var(--red);font-size:15px;font-weight:600;margin-top:12px}
+.bad:empty{display:none}
+.card .btn{width:100%;margin-top:18px}
+.done p{margin-top:12px}
+.done .btn{margin-top:20px}
+section.body{padding:88px 0}
+.next h2,.work h2{font-size:clamp(28px,3.2vw,42px);max-width:18ch}
+.next ol{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+.next li{border-top:4px solid var(--ink);padding-top:16px}
+.next h3,.work h3{font-size:21px;font-weight:700;line-height:1.25}
+.next li p{color:var(--soft);margin-top:8px}
+.work{background:var(--haze)}
+.work .rows{margin-top:36px}
+.work .row{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr) 220px;gap:32px;align-items:center;padding:24px 0;border-top:1.5px solid var(--line)}
+.work .row p{color:var(--soft);max-width:56ch}
+footer{background:var(--slate);color:#fff;padding:56px 0 64px}
+footer .wrap{display:grid;grid-template-columns:2fr 1fr 1fr;gap:32px}
+footer strong{display:block;margin-bottom:4px}
+footer .tel{font-size:clamp(28px,3.4vw,44px);font-weight:750;font-stretch:118%;letter-spacing:-.02em;text-decoration:none;white-space:nowrap}
+footer :focus-visible{outline-color:var(--sun)}
+@media(min-width:1001px){.lawn{display:none}}
+@media(max-width:1000px){
+ .hero{background:linear-gradient(var(--sky),var(--haze))}
+ .hero .cols{grid-template-columns:minmax(0,1fr);gap:20px}
+ .card{max-width:620px}
+}
+@media(max-width:700px){
+ .next ol,footer .wrap{grid-template-columns:1fr}
+ .work .row{grid-template-columns:1fr;gap:10px;justify-items:start}
+ .card{padding:20px}
+ section.body{padding:60px 0}
+ header.top .btn{padding:0 14px;font-size:16px}
+}
+</style>
+</head>
+<body>
+<div class="sample"><div class="wrap"><span>Sample project. Fernway Roofing is an invented company.</span><a href="office.html">See what the office gets</a></div></div>
+<main>
+<div class="hero"><div class="wrap">
+  <header class="top"><a class="name" href="#top" id="top">Fernway Roofing</a><a class="btn plain" href="tel:+19165550142">916 555 0142</a></header>
+  <div class="cols">
+    <div class="pitch">
+      <h1>Show us where your roof needs work</h1>
+      <p>Tap the spot on the house. We call you back to plan a visit.</p>
+      <svg class="house" viewBox="60 40 780 480" aria-hidden="true">
+        <defs><pattern id="sh" width="44" height="28" patternUnits="userSpaceOnUse"><path d="M0 0H44M0 14H44M11 0V14M33 14V28" stroke="#22323d" stroke-width="2" fill="none"/></pattern></defs>
+        <rect x="130" y="325" width="640" height="180" fill="#f7f8f5"/>
+        <rect x="130" y="325" width="640" height="26" fill="#15242e" opacity=".14"/>
+        <g class="zone" data-spot="shingles">
+          <path d="M84 335 190 130H710L816 335Z" fill="#3d5262"/><path d="M84 335 190 130H710L816 335Z" fill="url(#sh)"/>
+          <path class="lit" d="M140 292 184 206H330L286 292Z"/>
+          <circle class="ring" cx="232" cy="250" r="15"/><circle class="dot" cx="232" cy="250" r="13"/>
+        </g>
+        <g class="zone" data-spot="whole" pointer-events="none"><path class="lit" d="M84 335 190 130H710L816 335Z"/></g>
+        <path d="M186 124H714V138H186Z" fill="#22323d"/>
+        <g class="zone" data-spot="chimney">
+          <path d="M282 62H350V178H282Z" fill="#a9644c"/><path d="M282 86H350M282 110H350M282 134H350M316 62V86M299 86V110M333 86V110M316 110V134" stroke="#8c4f3a" stroke-width="2"/>
+          <path d="M274 50H358V66H274Z" fill="#7f4735"/><path d="M274 172H358V186H274Z" fill="#cfd8dc"/>
+          <path class="lit" d="M262 140H370V196H262Z"/>
+          <circle class="ring" cx="316" cy="168" r="15"/><circle class="dot" cx="316" cy="168" r="13"/>
+        </g>
+        <path d="M418 505V322L540 200 662 322V505Z" fill="#fff"/>
+        <path d="M418 345V322L540 200 662 322V345L540 223Z" fill="#15242e" opacity=".12"/>
+        <g class="zone" data-spot="valley">
+          <path d="M388 350 540 198 692 350" fill="none" stroke="#22323d" stroke-width="24"/>
+          <path class="lit" d="M392 330 532 190 550 208 410 348Z"/>
+          <path d="M380 300 500 180 560 220 420 360Z" fill="transparent"/>
+          <circle class="ring" cx="464" cy="274" r="15"/><circle class="dot" cx="464" cy="274" r="13"/>
+        </g>
+        <path d="M500 285H580V350H500Z" fill="#8fb4c8" stroke="#30424f" stroke-width="6"/><path d="M540 285V350" stroke="#30424f" stroke-width="5"/>
+        <path d="M498 395H582V505H498Z" fill="#23614f"/><circle cx="568" cy="452" r="5" fill="#ffc52e"/>
+        <path d="M185 385H335V460H185Z" fill="#8fb4c8" stroke="#30424f" stroke-width="6"/><path d="M260 385V460" stroke="#30424f" stroke-width="5"/>
+        <g class="zone" data-spot="gutter">
+          <path d="M676 330H822V348H676ZM738 348H752V500H738Z" fill="#dfe6e9" stroke="#30424f" stroke-width="3"/>
+          <path class="lit" d="M676 330H822V348H676ZM738 348H752V500H738Z"/>
+          <path d="M670 316H830V500H720V370H670Z" fill="transparent"/>
+          <circle class="ring" cx="745" cy="345" r="15"/><circle class="dot" cx="745" cy="345" r="13"/>
+        </g>
+        <path d="M78 330H384V346H78Z" fill="#dfe6e9" stroke="#30424f" stroke-width="3"/>
+        <path class="lawn" d="M60 503H840V520H60Z" fill="#6f8a6c"/>
+      </svg>
+    </div>
+    <form class="card" id="quote" novalidate>
+      <h2>Ask for a quote</h2>
+      <fieldset><legend>What needs work?</legend><div class="picks" id="spots"></div></fieldset>
+      <fieldset><legend>How soon?</legend><div class="picks" id="when"></div></fieldset>
+      <label class="field"><span>Your name</span><input name="name" autocomplete="name" maxlength="80"></label>
+      <div class="pair">
+        <label class="field"><span>Phone</span><input name="phone" type="tel" autocomplete="tel" maxlength="24"></label>
+        <label class="field"><span>ZIP code</span><input name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5"></label>
+      </div>
+      <label class="field"><span>Anything else? <small>(optional)</small></span><input name="note" maxlength="200"></label>
+      <p class="bad" id="bad" role="alert"></p>
+      <button class="btn">Send to Fernway</button>
+    </form>
+  </div>
+</div></div>
+
+<section class="body next"><div class="wrap">
+  <h2>What happens after you press send</h2>
+  <ol>
+    <li><h3>The office sees it</h3><p>Your request arrives with the spot you marked, so you don't explain it twice.</p></li>
+    <li><h3>We call you</h3><p>We ask a few questions and agree a time to look at the roof.</p></li>
+    <li><h3>You get a price in writing</h3><p>It lists the work, the materials and the date. You decide after that.</p></li>
+  </ol>
+</div></section>
+
+<section class="body work"><div class="wrap">
+  <h2>Work we do</h2>
+  <div class="rows">
+    <div class="row"><h3>Repairs</h3><p>Leaks, lifted or missing shingles, and worn metal around chimneys and vents.</p><a class="btn plain" href="#quote" data-pick="shingles">Ask about a repair</a></div>
+    <div class="row"><h3>New roofs</h3><p>We take off the old roof, check the wood under it, and fit shingle or tile.</p><a class="btn plain" href="#quote" data-pick="whole">Ask about a new roof</a></div>
+    <div class="row"><h3>Gutters</h3><p>New gutters and downpipes, or repairs where water runs down the wall.</p><a class="btn plain" href="#quote" data-pick="gutter">Ask about gutters</a></div>
+  </div>
+</div></section>
+</main>
+<footer><div class="wrap">
+  <div><p>Prefer to talk?</p><a class="tel" href="tel:+19165550142">916 555 0142</a></div>
+  <p><strong>Office hours</strong>Monday to Friday<br>8 am to 5 pm</p>
+  <p><strong>Where we work</strong>Sacramento, Folsom,<br>Roseville and Elk Grove</p>
+</div></footer>
+<script src="quotes.js"></script>
+<script>
+const form = document.getElementById('quote'), bad = document.getElementById('bad');
+function picks(id, name, options) {
+  for (const [value, text] of Object.entries(options)) {
+    const label = document.createElement('label'), input = document.createElement('input'), span = document.createElement('span');
+    Object.assign(input, { type: 'radio', name, value }); span.textContent = text;
+    label.append(input, span); document.getElementById(id).append(label);
+  }
+}
+picks('spots', 'spot', SPOTS); picks('when', 'when', WHEN);
+const zones = [...document.querySelectorAll('.zone')];
+const mark = () => zones.forEach(z => z.classList.toggle('on', z.dataset.spot === form.spot.value));
+function pick(spot) { form.spot.value = spot; bad.textContent = ''; mark(); }
+zones.forEach(z => z.addEventListener('click', () => {
+  pick(z.dataset.spot);
+  if (matchMedia('(max-width:1000px)').matches) form.scrollIntoView();
+}));
+document.querySelectorAll('[data-pick]').forEach(a => a.addEventListener('click', () => pick(a.dataset.pick)));
+form.addEventListener('change', mark);
+form.addEventListener('input', e => { bad.textContent = ''; e.target.removeAttribute('aria-invalid'); });
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const v = Object.fromEntries([...new FormData(form)].map(([k, x]) => [k, x.trim()]));
+  const wrong = !v.spot ? ['spot', 'Choose what needs work, or tap the house.']
+    : !v.when ? ['when', 'Choose how soon you need us.']
+    : !v.name ? ['name', 'Add your name.']
+    : !/^1?\d{10}$/.test(v.phone.replace(/\D/g, '')) ? ['phone', 'Add a 10-digit phone number.']
+    : !/^\d{5}$/.test(v.zip) ? ['zip', 'Add a 5-digit ZIP code.'] : null;
+  for (const n of ['name', 'phone', 'zip']) form[n].setAttribute('aria-invalid', String(wrong?.[0] === n));
+  bad.textContent = wrong ? wrong[1] : '';
+  if (wrong) { (form[wrong[0]][0] || form[wrong[0]]).focus(); return; }
+  const kept = saveRequests([{ ...v, id: Date.now(), at: Date.now(), called: false }, ...loadRequests()]);
+  const h = document.createElement('h2'), p = document.createElement('p'), a = document.createElement('a'), box = document.createElement('div');
+  h.textContent = `Thanks, ${v.name.split(' ')[0]}. We have your request.`; h.tabIndex = -1;
+  p.textContent = `${SPOTS[v.spot]}. We will call ${v.phone}.`;
+  a.className = 'btn'; a.href = 'office.html'; a.textContent = 'See it in the office';
+  box.className = 'card done'; box.id = 'quote'; box.append(h, p);
+  if (kept) box.append(a);
+  form.replaceWith(box); h.focus();
+});
+</script>
+</body>
+</html>

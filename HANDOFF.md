@@ -1,5 +1,5 @@
 # Handoff
-Last update: 2026-12-25, from the office (Claude Code, Opus 5.6).
+Last update: 2026-12-29, from the office (Claude Code, Opus 5.6).
 
 ## Goal
 A call desk on one shared computer. Three roommates, one of them calls; a designer friend gets design work. The agent finds and prepares; people call and send by hand. Rules: `AGENTS.md`. Offer: `research/PLAYBOOK.md`.
@@ -7,6 +7,7 @@ A call desk on one shared computer. Three roommates, one of them calls; a design
 ## Works now
 - Dashboard, autopilot, commands, skills, docs. 21 tests pass.
 - Two types of company, each with its own script, email and results: roofing and AC (`outreach/licences.py`, California licence list) and agencies (`outreach/places.py`, OpenStreetMap).
+- First sample, `samples/roofing-quote/`: open `index.html` and `office.html` in two browser tabs. A customer marks the problem on a house and asks for a quote; the office tab shows it straight away. Invented company. Not published. Requests stay in that browser; a real job needs a small server that emails or texts the office.
 - US: only California, because other states appear to need registration (`research/02-rules-payments.md`).
 
 ## Decided
@@ -25,7 +26,7 @@ A call desk on one shared computer. Three roommates, one of them calls; a design
 
 ## Next, in this order
 1. Log in to Codex, press Start, and read its first 10 decisions. Are they right? Fix `research/PLAYBOOK.md` if not.
-2. Build one website sample for an invented roofing company in `samples/` (skill `build-sample`), so the caller has something to show.
+2. Decide whether to publish the sample on a free host, so the caller can send a link after a call. Ask the designer friend to look at it first. Then update "Can I see your work?" in `config.json` and "Not true yet" in `research/PLAYBOOK.md`.
 3. Make the first 10 calls. Change the script in `config.json` from what people really say.
 4. Later: a page listing public posts from people asking for help, answered by hand.
 

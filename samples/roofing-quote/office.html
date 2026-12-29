@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Quote requests (sample project)</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<style>
+body{background:var(--haze)}
+.head{padding:28px 0 22px}
+.head h1{font-size:clamp(30px,3.6vw,44px)}
+.head p{margin-top:8px;color:var(--soft)}
+ul{list-style:none;margin:0 0 64px;padding:0;background:#fff;border-radius:10px;overflow:hidden}
+li{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:8px 28px;align-items:center;padding:22px 26px;border-top:1.5px solid var(--haze)}
+li:first-child{border-top:0}
+li.fresh{animation:fresh 2.4s ease-out}
+@keyframes fresh{from{background:var(--sun)}}
+.when{font-size:15px;color:var(--soft)}
+.when b{display:block;color:var(--ink);font-weight:650}
+.when b.now{color:var(--red)}
+h2{font-size:21px;line-height:1.25}
+.who{margin-top:2px}
+.note{color:var(--soft);margin-top:4px;overflow-wrap:anywhere}
+.acts{display:flex;gap:10px}
+.called h2,.called .who{color:var(--soft)}
+@media(max-width:760px){li{grid-template-columns:1fr;padding:20px}.acts .btn{flex:1}}
+</style>
+</head>
+<body>
+<div class="sample"><div class="wrap"><span>Sample project. The people and numbers here are invented.</span><a href="index.html">Back to the customer page</a></div></div>
+<main class="wrap">
+  <div class="head"><h1>Quote requests</h1><p id="count" aria-live="polite"></p></div>
+  <ul id="list"></ul>
+</main>
+<script src="quotes.js"></script>
+<script>
+const el = (tag, cls, ...kids) => { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...kids); return n; };
+const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'Just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
+let seen = null;
+function draw() {
+  const all = loadRequests(), open = all.filter(r => !r.called).length;
+  // People still waiting come first, and leaks before the rest.
+  const list = [...all].sort((a, b) => a.called - b.called || (b.when === 'now') - (a.when === 'now') || b.at - a.at);
+  document.getElementById('count').textContent = open ? `${open} waiting for a call` : 'Everyone has been called';
+  document.title = `${open ? `(${open}) ` : ''}Quote requests (sample project)`;
+  document.getElementById('list').replaceChildren(...list.map(r => {
+    const call = el('a', 'btn', 'Call'), done = el('button', 'btn plain', r.called ? 'Undo' : 'Mark as called');
+    call.href = 'tel:' + r.phone.replace(/[^\d+]/g, ''); call.setAttribute('aria-label', `Call ${r.name}`);
+    if (r.called) call.classList.add('plain');
+    done.onclick = () => { saveRequests(loadRequests().map(x => x.id === r.id ? { ...x, called: !x.called } : x)); draw(); };
+    const fresh = seen ? !seen.has(r.id) : Date.now() - r.at < 15000;
+    return el('li', [r.called && 'called', fresh && 'fresh'].filter(Boolean).join(' '),
+      el('div', 'when', el('b', r.when === 'now' ? 'now' : '', WHEN[r.when] || ''), ago(r.at)),
+      el('div', '', el('h2', '', SPOTS[r.spot] || ''), el('p', 'who', `${r.name}, ${r.phone}, ZIP ${r.zip}`), r.note ? el('p', 'note', r.note) : ''),
+      el('div', 'acts', call, done));
+  }));
+  seen = new Set(all.map(r => r.id));
+}
+draw();
+addEventListener('storage', draw);
+setInterval(draw, 60000);
+</script>
+</body>
+</html>
