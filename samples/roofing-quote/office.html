@@ -8,30 +8,29 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <style>
-body{background:var(--haze)}
-.head{padding:28px 0 22px}
-.head h1{font-size:clamp(30px,3.6vw,44px)}
-.head p{margin-top:8px;color:var(--soft)}
-ul{list-style:none;margin:0 0 64px;padding:0;background:#fff;border-radius:10px;overflow:hidden}
-li{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:8px 28px;align-items:center;padding:22px 26px;border-top:1.5px solid var(--haze)}
-li:first-child{border-top:0}
+main{padding:36px var(--gut) 72px;max-width:1240px;margin:auto}
+h1{font-size:clamp(36px,4.6vw,64px)}
+#count{margin-top:12px;font-size:20px}
+ul{list-style:none;margin:36px 0 0;padding:0}
+li{display:grid;grid-template-columns:232px minmax(0,1fr) auto;gap:10px 32px;align-items:center;padding:22px 0;border-top:1.5px solid #b9c1c3}
+li img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
 li.fresh{animation:fresh 2.4s ease-out}
-@keyframes fresh{from{background:var(--sun)}}
-.when{font-size:15px;color:var(--soft)}
-.when b{display:block;color:var(--ink);font-weight:650}
+@keyframes fresh{from{background:#ffb79c}}
+.when{color:var(--soft)}
+.when b{color:var(--ink);font-weight:650}
 .when b.now{color:var(--red)}
-h2{font-size:21px;line-height:1.25}
-.who{margin-top:2px}
-.note{color:var(--soft);margin-top:4px;overflow-wrap:anywhere}
+h2{font-size:27px;line-height:1.12;margin:4px 0 8px;letter-spacing:-.025em}
+.who{overflow-wrap:anywhere}
 .acts{display:flex;gap:10px}
+.called img{width:50%}
 .called h2,.called .who{color:var(--soft)}
-@media(max-width:760px){li{grid-template-columns:1fr;padding:20px}.acts .btn{flex:1}}
+@media(max-width:860px){li{grid-template-columns:1fr}.acts .btn{flex:1}}
 </style>
 </head>
 <body>
-<div class="sample"><div class="wrap"><span>Sample project. The people and numbers here are invented.</span><a href="index.html">Back to the customer page</a></div></div>
-<main class="wrap">
-  <div class="head"><h1>Quote requests</h1><p id="count" aria-live="polite"></p></div>
+<div class="sample"><span>Sample project. The people and numbers here are invented.</span><a href="index.html">Back to the customer page</a></div>
+<main>
+  <h1>Quote requests</h1><p id="count" aria-live="polite"></p>
   <ul id="list"></ul>
 </main>
 <script src="quotes.js"></script>
@@ -52,8 +51,8 @@ function draw() {
     done.onclick = () => { saveRequests(loadRequests().map(x => x.id === r.id ? { ...x, called: !x.called } : x)); draw(); };
     const fresh = seen ? !seen.has(r.id) : Date.now() - r.at < 15000;
     return el('li', [r.called && 'called', fresh && 'fresh'].filter(Boolean).join(' '),
-      el('div', 'when', el('b', r.when === 'now' ? 'now' : '', WHEN[r.when] || ''), ago(r.at)),
-      el('div', '', el('h2', '', SPOTS[r.spot] || ''), el('p', 'who', `${r.name}, ${r.phone}, ZIP ${r.zip}`), r.note ? el('p', 'note', r.note) : ''),
+      spotPicture(r.spot),
+      el('div', '', el('p', 'when', el('b', r.when === 'now' ? 'now' : '', WHEN[r.when] || ''), ', ' + ago(r.at).replace('Just', 'just')), el('h2', '', SPOTS[r.spot] || ''), el('p', 'who', `${r.name}, ${r.phone}, ZIP ${r.zip}`)),
       el('div', 'acts', call, done));
   }));
   seen = new Set(all.map(r => r.id));

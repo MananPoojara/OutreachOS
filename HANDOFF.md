@@ -7,7 +7,7 @@ A call desk on one shared computer. Three roommates, one of them calls; a design
 ## Works now
 - Dashboard, autopilot, commands, skills, docs. 21 tests pass.
 - Two types of company, each with its own script, email and results: roofing and AC (`outreach/licences.py`, California licence list) and agencies (`outreach/places.py`, OpenStreetMap).
-- First sample, `samples/roofing-quote/`: open `index.html` and `office.html` in two browser tabs. A customer marks the problem on a house and asks for a quote; the office tab shows it straight away. Invented company. Not published. Requests stay in that browser; a real job needs a small server that emails or texts the office.
+- First sample, `samples/roofing-quote/`, redesigned 2026-12-29: a realistic 3D roof in the rain. Scrolling visits four places where water gets in; the customer circles one and asks for a quote; `office.html` in another tab shows it straight away. Checked at computer and phone sizes, with the keyboard, without 3D and by double click. Invented company. Not published. Requests stay in that browser; a real job needs a small server that emails or texts the office. How to change it: `samples/roofing-quote/src/README.md`.
 - US: only California, because other states appear to need registration (`research/02-rules-payments.md`).
 
 ## Decided
@@ -17,6 +17,7 @@ A call desk on one shared computer. Three roommates, one of them calls; a design
 ## Not checked
 - A real Codex answer (`codex login` needed), a real call, a real email sent from Gmail.
 - Google Maps scraping: breaks Google's terms, user has not decided.
+- The sample on a real phone (only phone-sized windows on the office computer, about 55 pictures a second there).
 - Working from Antigravity: its docs say it reads `AGENTS.md` and `.agents/skills`; nobody has tried it here.
 
 ## Known limits
