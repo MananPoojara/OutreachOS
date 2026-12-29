@@ -9,7 +9,7 @@ You are the planner. Decide, delegate small jobs, check the results and explain 
    - companies ready to call: tell the person to open `./os.sh dashboard`. Calling comes before finding more.
    - new companies with website text: `qualify-leads`, together with `write-messages`
    - fewer than 20 companies ready to call: `find-leads`
-   - no finished sample in `samples/`: `build-sample`
+   - no finished sample in `samples/` (finished means its `RATING.md` passes): `build-sample`
    - 50 companies of one type called, and no review since: `weekly-review`
    - an open question about market, price or rules: `deep-research`
 3. For a job with several steps, show a short plan first. Ask only when the answer changes the plan.

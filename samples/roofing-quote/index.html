@@ -7,185 +7,234 @@
 <title>Fernway Roofing (sample project)</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M2 22 16 8l14 14' fill='none' stroke='%23ff5a24' stroke-width='6'/></svg>">
 <link rel="stylesheet" href="style.css">
-<!-- Sky, brick, plywood and stone-grit photos: Poly Haven (CC0). See src/README.md. -->
+<!-- Photo credits: src/README.md and the page footer. -->
 <style>
-#roof{position:fixed;inset:0;width:100%;height:100lvh;opacity:0;transition:opacity .8s}
-.gl #roof{opacity:1}
-main,footer{position:relative}
-.view{position:relative;min-height:100svh;overflow:clip}
-.still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
-.gl .still{display:none}
-.w{display:inline-block;overflow:hidden;vertical-align:top;padding:.08em .04em .16em 0;margin:-.08em 0 -.16em}
-.w i{display:inline-block;font-style:normal}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{background:#fff}
+section{padding:clamp(56px,8vw,112px) var(--gut)}
+h2{font-size:clamp(32px,3.7vw,54px);max-width:18ch;text-wrap:balance}
+h3{margin:0;font-size:24px;font-weight:650;letter-spacing:-.02em;line-height:1.2}
+section p{max-width:58ch}
+.top{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:28px;padding:14px var(--gut);background:#fff;border-bottom:1.5px solid var(--line)}
+.name{margin-right:auto;font-weight:700;font-stretch:112%;font-size:21px;letter-spacing:-.02em;text-decoration:none;white-space:nowrap}
+.top nav{display:flex;gap:26px}
+.top nav a{text-decoration:none}.top nav a:hover{text-decoration:underline}
+.num{font-weight:650;font-size:19px;white-space:nowrap}
 
-.hero{padding:0 var(--gut)}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0}
-.name{font-weight:700;font-stretch:112%;font-size:20px;letter-spacing:-.02em;text-decoration:none}
-.top a:last-child{font-weight:600;font-size:18px;white-space:nowrap}
-.hero h1{margin-top:clamp(10px,2.4vh,28px);font-size:clamp(46px,7.3vw,124px);letter-spacing:-.05em;line-height:.95}
-.act{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;margin-top:clamp(16px,2.6vh,28px)}
-.lead{font-size:clamp(18px,1.5vw,22px);line-height:1.35;max-width:36ch;font-weight:500}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:0;background:var(--pale);min-height:min(74svh,720px)}
+.hero figure img{position:absolute;inset:0}
+.pitch{padding:clamp(36px,5.5vw,84px) clamp(24px,4vw,64px) clamp(36px,4.5vw,64px) var(--gut);align-self:center}
+h1{font-size:clamp(40px,5vw,78px);letter-spacing:-.045em;text-wrap:balance}
+.pitch>p{margin-top:20px;font-size:clamp(18px,1.45vw,21px);line-height:1.45;max-width:40ch}
+.act{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.act+.lic{margin-top:24px}.lic+.lic{margin-top:6px!important}
+.lic{font-size:16px!important;max-width:52ch!important}
+figure{position:relative;margin:0;overflow:hidden}
+figure img{display:block;width:100%;height:100%;object-fit:cover}
+figcaption{position:absolute;left:12px;bottom:12px;padding:4px 9px;background:var(--fill);color:var(--ink);font-size:14px;border-radius:2px;margin-right:12px}
 
-.stop{min-height:150svh;color:#fff}
-.stop::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0c1113e8,#0c1113b0 30%,#0c111300 58%);-webkit-mask:linear-gradient(#0000,#000 30%,#000 70%,#0000);mask:linear-gradient(#0000,#000 30%,#000 70%,#0000)}
-.say{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 var(--gut);width:min(620px,50vw)}
-.say h2{font-size:clamp(38px,4.5vw,72px)}
-.say p{margin-top:20px;font-size:clamp(18px,1.4vw,20px);max-width:36ch}
-.say .in{color:#c6cecf}
-.say .btn{margin-top:28px}
-.say .btn[aria-pressed=true]{background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,4vw,64px)}
+.two figure{aspect-ratio:16/10;margin-bottom:24px}
+.two h2{font-size:clamp(28px,2.7vw,40px)}
+.two p{margin-top:14px}
+.go{display:inline-block;margin-top:18px;font-weight:650}
 
-.ask{padding:clamp(48px,9vh,96px) var(--gut);display:flex;justify-content:flex-end;align-items:center}
-.sheet{position:relative;width:min(480px,100%);background:#fff;border-radius:3px;padding:30px 32px 32px}
-.sheet h2{font-size:34px}
-#quote{scroll-margin-top:5vh}
+.proof{background:var(--ink);color:#fff;display:grid;grid-template-columns:5fr 6fr;gap:40px clamp(28px,6vw,96px);align-items:start}
+.proof figure{aspect-ratio:3/2}
+.proof dl{margin:32px 0 0}
+.proof dl div{padding:16px 0;border-top:1.5px solid #46535a}
+dt{font-weight:650}dd{margin:4px 0 0}
+.voices{padding:26px 28px;background:var(--fill);color:var(--ink);border-radius:3px;margin-bottom:28px}
+.voices p{margin-top:8px}
+
+.price{display:grid;grid-template-columns:5fr 6fr;gap:36px clamp(28px,6vw,96px)}
+ol{list-style:none;counter-reset:n;margin:0;padding:0}
+ol li{counter-increment:n;display:grid;grid-template-columns:44px 1fr;padding:20px 0;border-top:1.5px solid var(--line)}
+ol li:first-child{border:0;padding-top:0}
+ol li::before{content:counter(n);font-size:24px;font-weight:650;line-height:1.2}
+ol p{grid-column:2;margin-top:6px}
+.price aside p{margin-top:20px}
+
+.ask{padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(420px,.8fr);background:var(--slate)}
+.show{position:relative;min-height:380px;overflow:hidden;color:#fff}
+.show img,.show canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.show canvas{opacity:0;transition:opacity .6s}
+.gl .show canvas{opacity:1}
+.show p{position:absolute;inset:auto 0 0;max-width:none;padding:72px var(--gut) 28px;font-size:19px;line-height:1.4;background:linear-gradient(#0c111300,#0c1113e6 55%)}
+.sheet{background:#fff;padding:clamp(32px,4vw,60px) var(--gut) clamp(32px,4vw,60px) clamp(24px,3.4vw,52px)}
+.sheet h2{font-size:38px}
+.sheet h2+p{margin-top:10px}
 fieldset{border:0;margin:22px 0 0;padding:0;min-width:0}
-legend,.field span{font-weight:600;font-size:15px;padding:0}
+legend,.field span{font-weight:600;font-size:16px;padding:0}
 .picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .picks label{position:relative;cursor:pointer}
 .picks input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
-.picks span{display:block;padding:10px 13px;border-radius:3px;background:var(--pale);font-size:15px;line-height:1.35;transition:background .2s}
+.picks span{display:block;padding:10px 13px;border-radius:3px;background:var(--pale);font-size:16px;line-height:1.4;transition:background .2s}
 .picks label:hover span{background:#dde1e1}
 .picks input:checked+span{background:var(--ink);color:#fff}
 .picks input:focus-visible+span{outline:3px solid var(--mark);outline-offset:2px}
+.now{margin-top:14px;padding:14px 16px;background:#ffe5dc;border-radius:3px}
 .pair{display:grid;grid-template-columns:1fr 112px;gap:14px}
 .field{display:block;margin-top:18px}
 .field input{display:block;width:100%;height:46px;margin-top:2px;padding:0;border:0;border-bottom:1.5px solid #7d898e;border-radius:0;font:400 19px Archivo,sans-serif;color:var(--ink);background:none}
-.field input:focus{outline:0;border-bottom:3px solid var(--mark)}
+.field input[type=file]{height:auto;padding:8px 0;border:0;font-size:16px}
+.field input:not([type=file]):focus{outline:0;border-bottom:3px solid var(--mark)}
 .field input[aria-invalid=true]{border-color:var(--red)}
-.bad{color:var(--red);font-size:15px;font-weight:600;margin-top:14px}
+.bad{color:var(--red);font-weight:600;margin-top:14px}
 .bad:empty{display:none}
 .sheet .btn{width:100%;margin-top:22px}
+.small{margin-top:14px;font-size:15px;line-height:1.45}
 .done h2:focus{outline:0}
-.done>p{margin-top:12px}
-.office{margin:26px -32px 0;padding:18px 32px 0;border-top:1.5px solid var(--line)}
-.office strong{font-size:15px;font-weight:600}
-.office img{display:block;width:100%;height:auto;margin:12px 0 14px}
-.office b{font-weight:650;font-size:19px}
+.office{margin-top:28px;padding-top:20px;border-top:1.5px solid var(--line)}
+.office img{display:block;width:100%;height:auto;max-height:260px;object-fit:cover;margin:12px 0}
+.office b{display:block;font-weight:650;font-size:20px;margin-top:6px}
 
-.after{background:var(--pale);padding:clamp(72px,12vh,140px) var(--gut);display:grid;grid-template-columns:7fr 5fr;gap:40px 8vw;align-items:end}
-.after h2{font-size:clamp(38px,5.4vw,88px);max-width:11ch}
-.after p{font-size:20px;max-width:42ch}
-.after p+p{margin-top:16px}
-footer{background:var(--ink);color:#fff;padding:48px var(--gut) 56px;display:grid;grid-template-columns:7fr 5fr;gap:32px 8vw;align-items:end}
-.tel{display:inline-block;font-size:clamp(38px,6.4vw,104px);font-weight:600;font-stretch:112%;letter-spacing:-.05em;line-height:1;text-decoration:none;white-space:nowrap}
-.tel:hover{color:var(--mark)}
-.facts{display:grid;grid-template-columns:1fr 1fr;gap:24px;color:#c6cecf}
+footer{background:var(--ink);color:#fff;padding:52px var(--gut) 48px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px 48px}
+footer .tel{grid-column:1/-1;justify-self:start;font-size:clamp(36px,5vw,72px);font-weight:600;font-stretch:112%;letter-spacing:-.045em;line-height:1;text-decoration:none;white-space:nowrap}
+footer .tel:hover{color:var(--mark)}
+footer .credit{grid-column:1/-1;font-size:14px;color:#c6cecf}
+.bar{display:none}
+@media(max-width:900px){.top nav{display:none}.ask{grid-template-columns:1fr}.show{min-height:0;height:30svh}.show p{padding-block:40px 14px;font-size:17px}.show{position:sticky;top:57px;z-index:1}.ask:has(.field input:focus,.done) .show{position:relative;top:0}.sheet{padding-inline:var(--gut)}}
 @media(max-width:760px){
- .hero h1{font-size:clamp(38px,min(14.2vw,7.2svh),84px)}
- .hero{display:flex;flex-direction:column;isolation:isolate;min-height:calc(100svh - 80px)}
- .hero::after{content:"";position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(#0c111300,#0c1113d9 60%,#0c1113f2);z-index:-1}
- .act{flex-direction:column-reverse;align-items:stretch;margin-top:auto;padding-bottom:max(28px,6svh)}
- .lead{max-width:30ch;color:#fff}
- .say{width:100%;justify-content:flex-end;padding-bottom:max(28px,6svh)}
- .stop::before{background:linear-gradient(#0c111300 34%,#0c1113d9 62%,#0c1113f2);position:sticky;display:block;top:0;height:100svh;margin-bottom:-100svh;-webkit-mask:none;mask:none}
- .say p{margin-top:12px}.say .btn{margin-top:20px;width:100%}
- .ask{align-items:flex-end;padding:46svh 0 0}
- #quote{scroll-margin-top:0}
- .sheet{border-radius:0;padding:26px var(--gut) 32px}
- .office{margin-inline:calc(var(--gut)*-1);padding-inline:var(--gut)}
- .after,footer{grid-template-columns:1fr}
+ .hero,.two,.proof,.price{grid-template-columns:1fr}
+ .pitch{padding:30px var(--gut) 28px}
+ .act .btn{flex:1 1 100%}
+ .hero figure{aspect-ratio:3/2}
+ footer{grid-template-columns:1fr;padding-bottom:110px}
+ .bar{position:fixed;inset:auto 0 0;z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px var(--gut) max(10px,env(safe-area-inset-bottom));background:#fff;border-top:1.5px solid var(--line);transition:transform .25s,visibility .25s}
+ .bar.off{transform:translateY(110%);visibility:hidden}
+ .bar .btn{padding:0 8px}
 }
+@media(max-width:400px){.num{font-size:17px}.name{font-size:19px}.top{gap:12px}}
+@media(max-width:340px){.num{font-size:15px}.name{font-size:17px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<div class="sample"><span>Sample project. Fernway Roofing is an invented company.</span><span id="note" role="status"></span><a href="office.html">See what the office gets</a></div>
-<canvas id="roof" aria-hidden="true"></canvas>
+<div class="sample"><span>Sample project. Fernway Roofing is invented. <span class="slot">Yellow</span> marks what the real company fills in.</span><a href="office.html">Own a roofing company? See who we are and what you get</a></div>
+<header class="top" id="top"><a class="name" href="#top">Fernway Roofing</a>
+  <nav aria-label="Page"><a href="#repair">Repairs</a><a href="#new-roof">New roof</a><a href="#work">Reviews and jobs</a><a href="#price">Prices</a></nav>
+  <a class="num" href="tel:+19165550142">916 555 0142</a></header>
 <main>
-<section class="view hero" data-view="hero" id="top">
-  <img class="still" src="shots/hero.jpg" alt="">
-  <div class="top"><a class="name" href="#top">Fernway Roofing</a><a href="tel:+19165550142">916 555 0142</a></div>
-  <h1>Rain finds the weak spot.</h1>
-  <div class="act"><a class="btn go" href="#quote">Ask for a quote</a><p class="lead">Scroll to follow the water. Mark where your roof lets it in, and we call you.</p></div>
+<section class="hero">
+  <div class="pitch">
+    <h1>Roof repair and new roofs in Sacramento</h1>
+    <p>We also work in Folsom, Roseville and Elk Grove. Leak or ceiling stain? Call us. Or send what you see, and the office calls you back within <span class="slot">your call-back time</span>.</p>
+    <div class="act"><a class="btn" href="tel:+19165550142">Call 916 555 0142</a><a class="btn plain" href="#quote">Ask for a quote</a></div>
+    <p class="lic">Monday to Friday, 8 am to 5 pm. Nights and weekends: <span class="slot">who answers, or not</span>.</p>
+    <p class="lic">California license <span class="slot">your license number</span>. <a href="https://www.cslb.ca.gov/OnlineServices/CheckLicenseII/CheckLicense.aspx">Check it with the state</a>.</p>
+  </div>
+  <figure><img src="photos/crew.jpg" width="1023" height="681" alt="Two roofers laying dark shingles on a house"><figcaption>Stock photo. Your crew goes here.</figcaption></figure>
 </section>
 
-<section class="view stop" data-view="chimney"><img class="still" src="shots/chimney.jpg" alt="" loading="lazy"><div class="say">
-  <h2 data-words>Behind the chimney metal</h2>
-  <p>This metal seals the joint between brick and roof. When it lifts, rain runs down behind it.</p>
-  <p class="in">Inside, you see a damp patch near the fireplace.</p>
-  <button class="btn" data-mark="chimney">Mark this spot</button>
-</div></section>
+<section class="two">
+  <div id="repair"><figure><img src="photos/repair.jpg" width="1024" height="683" loading="lazy" alt="A roofer on a ladder lifting old shingles off the edge of a roof"><figcaption>Stock photo. Your repair job goes here.</figcaption></figure>
+    <h2>Water coming in?</h2>
+    <p>Call first, and tell us where it drips. We can usually be at a leak within <span class="slot">your real time</span>. To keep the rain out until the repair, we <span class="slot">what you do, such as a cover, and what it costs</span>. Nights and weekends: <span class="slot">who answers, and how soon someone can come</span>.</p>
+    <p>Then we find where the water enters, show you photos of it, and give you a written price for that repair.</p>
+    <a class="go" href="tel:+19165550142">Call 916 555 0142</a></div>
+  <div id="new-roof"><figure><img src="photos/new-roof.jpg" width="810" height="490" loading="lazy" alt="Two roofers laying a second row of new shingles"><figcaption>Stock photo. Your new roof goes here.</figcaption></figure>
+    <h2>Planning a new roof?</h2>
+    <p>We measure the roof, check the wood underneath where we can reach it, and bring samples of <span class="slot">the shingle brands you install</span>.</p>
+    <p>Your written price lists the shingle brand, the layer under it, metal and vents, the permit, taking the old roof away, and what each sheet of damaged wood would add. You can hold it against any other quote.</p>
+    <p>Most of our roofs take <span class="slot">your usual number of days</span>.</p>
+    <a class="go" href="#quote" data-pick="whole">Ask for a new roof quote</a></div>
+</section>
 
-<section class="view stop" data-view="shingles"><img class="still" src="shots/shingles.jpg" alt="" loading="lazy"><div class="say">
-  <h2 data-words>Through a missing shingle</h2>
-  <p>Wind takes a few shingles and leaves bare wood. The wood soaks up every storm after that.</p>
-  <p class="in">Inside, you see a brown ring on the ceiling.</p>
-  <button class="btn" data-mark="shingles">Mark this spot</button>
-</div></section>
+<section class="proof" id="work">
+  <div><h2>Check us before you call</h2>
+    <dl>
+      <div><dt>Our license</dt><dd>California license <span class="slot">your license number</span>. <a href="https://www.cslb.ca.gov/OnlineServices/CheckLicenseII/CheckLicense.aspx">Check it with the state</a>.</dd></div>
+      <div><dt>Who comes to your house</dt><dd><span class="slot">Owner's name and photo, and if the crew is your own</span></dd></div>
+      <div><dt>If someone gets hurt, or something breaks</dt><dd>Liability insurance: <span class="slot">insurer</span>. Workers' compensation: <span class="slot">insurer</span>.</dd></div>
+      <div><dt>Where we are</dt><dd><span class="slot">Your street address</span>, roofing since <span class="slot">year</span></dd></div>
+      <div><dt>If the roof fails</dt><dd>Our work: <span class="slot">years, what is covered and what is not</span>. The shingles: <span class="slot">the maker’s warranty</span>.</dd></div>
+      <div><dt>If we cannot start on time</dt><dd>The start date is in your contract. If we miss it: <span class="slot">your real rule, and what happens to the down payment</span></dd></div>
+    </dl></div>
+  <div><div class="voices"><h3>Your Google reviews go here</h3><p>Three recent ones, each with a first name, the town and the job, and a link to read all of them on Google.</p></div>
+    <figure><img src="photos/gutter.jpg" width="1024" height="683" loading="lazy" alt="A roofer fixing a new gutter to the edge of a roof"><figcaption>Stock photo. Your finished jobs go here, with town and month.</figcaption></figure></div>
+</section>
 
-<section class="view stop" data-view="valley"><img class="still" src="shots/valley.jpg" alt="" loading="lazy"><div class="say">
-  <h2 data-words>Where two slopes meet</h2>
-  <p>Water from both sides runs down this channel. Pine needles hold it back and push it under the shingles.</p>
-  <p class="in">Inside, it drips only when the rain is heavy.</p>
-  <button class="btn" data-mark="valley">Mark this spot</button>
-</div></section>
+<section class="price" id="price">
+  <div><h2>What it costs, and when you pay</h2>
+    <aside><p>Four things change the price of a roof: its size and slope, how many old layers come off, how much wood underneath is damaged, and the material you choose.</p>
+    <p>Most new roofs we did on <span class="slot">house size and shingle type</span> homes cost <span class="slot">your real low to high</span>. Most leak repairs cost <span class="slot">your real low to high</span>. Your own price comes after we look.</p></aside></div>
+  <ol>
+    <li><h3>We call you</h3><p>We ask what you see and agree a time. The visit costs <span class="slot">your real visit charge, or nothing</span>.</p></li>
+    <li><h3>We look at the roof</h3><p>You see photos of what we found.</p></li>
+    <li><h3>You get a written price</h3><p>It lists the work, the materials and the date. If we find more damaged wood later, you see a photo and agree in writing before we add to the bill. <span class="slot">Link to one real quote, with names removed</span></p></li>
+    <li><h3>You decide</h3><p>Nobody asks you to sign at the visit. Show the price at home and compare it. It holds for <span class="slot">your number of days</span>. If you say yes, the down payment is <span class="slot">your down payment</span>. For most contractors, <a href="https://www.cslb.ca.gov/Consumers/Hire_A_Contractor/Home_Improvement_Contracts/What_Is_A_Contract.aspx">California law</a> caps it at $1,000 or 10% of the price, whichever is less.</p></li>
+  </ol>
+</section>
 
-<section class="view stop" data-view="gutter"><img class="still" src="shots/gutter.jpg" alt="" loading="lazy"><div class="say">
-  <h2 data-words>Over a blocked gutter</h2>
-  <p>With nowhere to go, water spills over the front and soaks the wall and the ground below.</p>
-  <p class="in">Outside, you see streaks on the wall.</p>
-  <button class="btn" data-mark="gutter">Mark this spot</button>
-</div></section>
-
-<section class="view ask" data-view="whole"><img class="still" src="shots/whole.jpg" alt="" loading="lazy">
-  <form class="sheet" id="quote" novalidate>
+<section class="ask" id="quote">
+  <div class="show"><img id="still" src="shots/whole.jpg" alt=""><canvas id="roof" aria-hidden="true"></canvas><p id="cap" aria-live="polite">Choose an answer, and the roof shows where we would look.</p></div>
+  <form class="sheet" novalidate>
     <h2>Ask for a quote</h2>
-    <noscript><style>#quote>:not(h2,noscript),[data-mark]{display:none!important}</style><p>Call us on <a href="tel:+19165550142">916 555 0142</a> and tell us what you see.</p></noscript>
-    <fieldset><legend>What needs work?</legend><div class="picks" id="spots"></div></fieldset>
+    <noscript><style>.sheet>:not(h2,noscript),#cap{display:none!important}</style><p>Call us on <a href="tel:+19165550142">916 555 0142</a> and tell us what you see.</p></noscript>
+    <fieldset><legend>What do you need help with?</legend><div class="picks" id="spots"></div></fieldset>
     <fieldset><legend>How soon?</legend><div class="picks" id="when"></div></fieldset>
+    <p class="now" id="now" hidden>Calling is faster than this form: <a href="tel:+19165550142">916 555 0142</a>. After hours: <span class="slot">what you really do</span>.</p>
     <label class="field"><span>Your name</span><input name="name" autocomplete="name" maxlength="80"></label>
     <div class="pair">
       <label class="field"><span>Phone</span><input name="phone" type="tel" autocomplete="tel" maxlength="24"></label>
       <label class="field"><span>ZIP code</span><input name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5"></label>
     </div>
+    <label class="field"><span>Add a photo if you have one</span><input name="photo" type="file" accept="image/*"></label>
     <p class="bad" id="bad" role="alert"></p>
     <button class="btn">Send to Fernway</button>
+    <p class="small">The office calls within <span class="slot">your call-back time</span> to agree a visit. The visit costs <span class="slot">your real charge, or nothing</span>. Nobody asks you to sign at the visit. We use your details only for this roof.</p>
+    <p class="small"><span class="slot">Sample: nothing is sent. What you type stays in this browser.</span></p>
   </form>
-</section>
-
-<section class="after">
-  <h2 data-words>Then a person calls you.</h2>
-  <div><p>The office already knows what is wrong and how soon you need us, so you don't explain it twice. You agree a time for us to look at the roof.</p><p>After the visit you get a written price with the work, the materials and the date. You decide then.</p></div>
 </section>
 </main>
 <footer>
   <a class="tel" href="tel:+19165550142">916 555 0142</a>
-  <div class="facts"><p>Monday to Friday<br>8 am to 5 pm</p><p>Sacramento, Folsom, Roseville and Elk Grove</p></div>
+  <p>Monday to Friday<br>8 am to 5 pm</p><p>Sacramento, Folsom, Roseville and Elk Grove</p><p>License <span class="slot">your license number</span><br><span class="slot">Your street address</span></p>
+  <p class="credit">Photos: <a href="https://www.flickr.com/photos/19745294@N06/5303968859">joncallas</a>, <a href="https://www.flickr.com/photos/24854893@N00/6944673534">Bobolink</a>, <a href="https://www.flickr.com/photos/78341140@N00/8374856638">waitscm</a> (cropped and brightened), <a href="https://www.flickr.com/photos/18244673@N00/362242286">pointnshoot</a> and <a href="https://www.flickr.com/photos/60817368@N00/3724757059">DolfinDans</a> (cropped, office screen), on Flickr, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.</p>
 </footer>
+<div class="bar" id="bar"><a class="btn" href="tel:+19165550142">Call</a><a class="btn plain" href="#quote">Ask for a quote</a></div>
 <script src="quotes.js"></script>
 <script>
-let form = document.getElementById('quote'); const bad = document.getElementById('bad'), ask = document.querySelector('.ask');
+const $ = id => document.getElementById(id), form = document.querySelector('form'), bad = $('bad');
+// What the roof picture says for each answer. The keys match the camera stops in src/roof.js.
+const CAUSES = {
+  valley: 'A common cause: leaves hold water back where two slopes meet, and it runs under the shingles.',
+  chimney: 'A common cause: the metal around the chimney lifts, and rain runs down behind it.',
+  shingles: 'Wind takes shingles off and leaves bare wood, which soaks up every storm after that.',
+  gutter: 'Leaves block the gutter, so water spills over and soaks the wall below.',
+  whole: 'For a new roof we look at every slope, the metal, the gutters and the wood underneath.',
+  unsure: 'That is fine. The office will ask you a few questions.',
+};
 function picks(id, name, options) {
   for (const [value, text] of Object.entries(options)) {
     const label = document.createElement('label'), input = document.createElement('input'), span = document.createElement('span');
     Object.assign(input, { type: 'radio', name, value }); span.textContent = text;
-    label.append(input, span); document.getElementById(id).append(label);
+    label.append(input, span); $(id).append(label);
   }
 }
 picks('spots', 'spot', SPOTS); picks('when', 'when', WHEN);
-const markers = [...document.querySelectorAll('[data-mark]')];
-// One place that keeps the form, the buttons and the 3D roof on the same spot.
 function pick(spot) {
-  window.marked = spot;
-  form.spot.value = spot; bad.textContent = '';
-  markers.forEach(b => { const on = b.dataset.mark === spot; b.setAttribute('aria-pressed', on); b.textContent = on ? 'Marked. Ask for a quote' : 'Mark this spot'; });
-  window.roofMark?.(spot);
+  form.spot.value = spot; bad.textContent = ''; window.marked = spot;
+  $('cap').textContent = CAUSES[spot]; $('still').src = `shots/${spot === 'unsure' ? 'whole' : spot}.jpg`;
+  window.roofGo?.(spot);
 }
-const sent = () => !form.isConnected;
-markers.forEach(b => b.addEventListener('click', () => {
-  if (!sent() && window.marked !== b.dataset.mark) return pick(b.dataset.mark);
-  const sheet = document.getElementById('quote'); sheet.scrollIntoView({ block: 'center' });
-  if (!sent()) form.when[0].focus({ preventScroll: true });
-}));
-// Tapping the roof beside the form marks the nearest spot.
-ask.addEventListener('click', e => { const spot = e.target === ask && !sent() && window.roofNearest?.(e.clientX, e.clientY); if (spot) pick(spot); });
-ask.addEventListener('pointermove', e => { ask.style.cursor = e.target === ask && !sent() && window.roofNearest?.(e.clientX, e.clientY) ? 'pointer' : ''; });
-form.addEventListener('change', e => { if (e.target.name === 'spot') pick(e.target.value); });
+document.querySelectorAll('[data-pick]').forEach(a => a.addEventListener('click', () => { if (form.isConnected) pick(a.dataset.pick); }));
+form.addEventListener('change', e => { if (e.target.name === 'spot') pick(e.target.value); if (e.target.name === 'when') $('now').hidden = e.target.value !== 'now'; });
 form.addEventListener('input', e => { bad.textContent = ''; e.target.removeAttribute('aria-invalid'); });
-form.addEventListener('submit', e => {
+// Shrinks the photo so it can be kept in the browser.
+async function shrink(file) {
+  const bmp = await createImageBitmap(file), k = Math.min(1, 900 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+  c.width = bmp.width * k; c.height = bmp.height * k; c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', .7);
+}
+let busy = false;
+form.addEventListener('submit', async e => {
   e.preventDefault();
-  const v = Object.fromEntries([...new FormData(form)].map(([k, x]) => [k, x.trim()]));
-  const wrong = !v.spot ? ['spot', 'Choose what needs work, or tap the roof.']
+  if (busy) return;
+  const { photo, ...raw } = Object.fromEntries(new FormData(form));
+  const v = Object.fromEntries(Object.entries(raw).map(([k, x]) => [k, x.trim()]));
+  const wrong = !v.spot ? ['spot', 'Choose what you need help with.']
     : !v.when ? ['when', 'Choose how soon you need us.']
     : !v.name ? ['name', 'Add your name.']
     : !/^1?\d{10}$/.test(v.phone.replace(/\D/g, '')) ? ['phone', 'Add a 10-digit phone number.']
@@ -193,15 +242,24 @@ form.addEventListener('submit', e => {
   for (const n of ['name', 'phone', 'zip']) form[n].setAttribute('aria-invalid', String(wrong?.[0] === n));
   bad.textContent = wrong ? wrong[1] : '';
   if (wrong) { (form[wrong[0]][0] || form[wrong[0]]).focus(); return; }
-  const kept = saveRequests([{ ...v, id: Date.now(), at: Date.now(), called: false }, ...loadRequests()]);
+  if (photo?.size) {
+    busy = true;
+    try { v.photo = await shrink(photo); } catch { bad.textContent = 'That photo cannot be read. Choose another, or remove it and send.'; form.photo.value = ''; form.photo.focus(); return; } finally { busy = false; }
+  }
+  const before = loadRequests();
+  if (!saveRequests([{ ...v, id: Date.now(), at: Date.now(), called: false }, ...before])) { saveRequests(before); bad.textContent = 'This did not go through. Please call 916 555 0142.'; return; }
   const make = (tag, text) => { const n = document.createElement(tag); n.textContent = text; return n; };
-  const h = make('h2', `Thanks, ${v.name.split(' ')[0]}.`), box = document.createElement('div'), office = document.createElement('div'), a = make('a', 'Open the office screen');
-  h.tabIndex = -1;
-  office.className = 'office'; office.append(make('strong', 'On the office screen now'), spotPicture(v.spot), make('b', SPOTS[v.spot]), make('p', `${WHEN[v.when]}. ${v.name}, ${v.phone}, ZIP ${v.zip}`));
-  a.className = 'btn'; a.href = 'office.html'; if (kept) office.append(a);
-  box.className = 'sheet done'; box.id = 'quote'; box.append(h, make('p', `We will call you on ${v.phone}.`), office);
-  form.replaceWith(box); h.focus({ preventScroll: true }); box.scrollIntoView({ block: 'center' });
+  const box = document.createElement('div'), office = document.createElement('div'), h = make('h2', `Thanks, ${v.name.split(' ')[0]}.`), a = make('a', 'Open the office screen');
+  const back = make('p', `The office will call you on ${v.phone} within `), slot = make('span', 'your call-back time'); slot.className = 'slot'; back.append(slot, '. Wrong number? Ring 916 555 0142.');
+  h.tabIndex = -1; a.className = 'go'; a.href = 'office.html';
+  office.className = 'office'; office.append(make('p', 'What the office sees now:'), ...photoOf(v), make('b', SPOTS[v.spot]), make('p', `${WHEN[v.when]}. ${v.name}, ${v.phone}, ZIP ${v.zip}`), a, make('p', 'This is a sample: your details stay in this browser and are not sent to anyone.'));
+  office.lastChild.className = 'small';
+  box.className = 'sheet done'; box.append(h, back);
+  if (v.when === 'now') { const p = make('p', 'Water coming in now? Do not wait for our call. Ring '), t = make('a', '916 555 0142'); t.href = 'tel:+19165550142'; p.append(t, '.'); p.className = 'now'; box.append(p); }
+  box.append(office); form.replaceWith(box); h.focus({ preventScroll: true }); box.scrollIntoView({ block: 'start' });
 });
+// The phone bar steps aside while the form is on screen.
+new IntersectionObserver(([e]) => $('bar').classList.toggle('off', e.isIntersecting), { rootMargin: '0px 0px -25% 0px' }).observe($('quote'));
 </script>
 <script src="roof.js"></script>
 </body>

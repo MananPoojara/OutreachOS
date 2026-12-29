@@ -13,7 +13,8 @@ h1{font-size:clamp(36px,4.6vw,64px)}
 #count{margin-top:12px;font-size:20px}
 ul{list-style:none;margin:36px 0 0;padding:0}
 li{display:grid;grid-template-columns:232px minmax(0,1fr) auto;gap:10px 32px;align-items:center;padding:22px 0;border-top:1.5px solid #b9c1c3}
-li img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+li img,.none{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.none{display:grid;place-items:center;background:#dfe3e3;color:var(--soft)}
 li.fresh{animation:fresh 2.4s ease-out}
 @keyframes fresh{from{background:#ffb79c}}
 .when{color:var(--soft)}
@@ -22,9 +23,17 @@ li.fresh{animation:fresh 2.4s ease-out}
 h2{font-size:27px;line-height:1.12;margin:4px 0 8px;letter-spacing:-.025em}
 .who{overflow-wrap:anywhere}
 .acts{display:flex;gap:10px}
-.called img{width:50%}
+.called img,.called .none{width:50%}
 .called h2,.called .who{color:var(--soft)}
-@media(max-width:860px){li{grid-template-columns:1fr}.acts .btn{flex:1}}
+.owner{background:#fff}
+.owner>div{max-width:1240px;margin:auto;padding:clamp(48px,7vw,88px) var(--gut);display:grid;grid-template-columns:5fr 6fr;gap:40px clamp(28px,6vw,88px);align-items:start}
+.owner h2{font-size:clamp(30px,3.2vw,44px);line-height:1.05;margin:0 0 20px}
+.mail{border:1.5px solid var(--line);border-radius:3px;margin-top:22px}
+.mail p{padding:12px 18px;border-bottom:1.5px solid var(--line);overflow-wrap:anywhere}
+.mail p:last-child{border:0;white-space:pre-line}
+dl{margin:0}dl div{padding:16px 0;border-top:1.5px solid var(--line)}dl div:first-child{border:0;padding-top:0}
+dt{font-weight:650;font-size:19px}dd{margin:4px 0 0;max-width:58ch}
+@media(max-width:860px){li,.owner>div{grid-template-columns:1fr}.acts .btn{flex:1}}
 </style>
 </head>
 <body>
@@ -33,6 +42,20 @@ h2{font-size:27px;line-height:1.12;margin:4px 0 8px;letter-spacing:-.025em}
   <h1>Quote requests</h1><p id="count" aria-live="polite"></p>
   <ul id="list"></ul>
 </main>
+<section class="owner"><div>
+  <div><h2>Nobody has to watch this screen</h2>
+    <p>On your own site, each request is also emailed to your office when the customer presses send. Before the site opens to customers, we send a test request while you are on the phone, and you tell us it arrived. The email is the only alert, so choose an inbox somebody checks all day. This sample sends nothing. The email would look like this:</p>
+    <div class="mail"><p><b id="subject"></b></p><p id="body"></p></div></div>
+  <div><h2>If this was your site</h2><dl>
+    <div><dt>Who you deal with</dt><dd><span class="slot">Our caller’s full name and photo, city, phone, email, and the California hours we answer</span><br>We are a small team in India that builds websites. This sample is our own work. We have no roofing client to show you yet.</dd></div>
+    <div><dt>What we need from you</dt><dd>Your license number, the link to your Google reviews, photos of about six finished jobs, your hours, and what happens when someone calls at night. Also your address, insurers, warranty, usual price ranges, visit charge and down payment. If you do not want one of these on the page, we leave it out. We do not write reviews or facts for you.</dd></div>
+    <div><dt>What you check first</dt><dd>Every line on the page, before anyone else sees it. If you do not work the way it says, we change it.</dd></div>
+    <div><dt>What you own</dt><dd>The page, the web address and the hosting account. They are opened in your name and you hold the passwords, so you can leave us and keep the site.</dd></div>
+    <div><dt>What it costs, and who fixes it later</dt><dd>One fixed price. Before you pay, you get it in writing with the finish date, what a later change costs, who you message, and how soon we answer. It also lists every yearly fee, who you pay it to, and what keeps working if you stop using us. Your office does not edit the page itself: you message us and we change it.</dd></div>
+    <div><dt>What we do not promise</dt><dd>We cannot promise you more customers. We can make it easy for the ones who look you up to reach you.</dd></div>
+    <div><dt>Want one for your company?</dt><dd>Call or email <span class="slot">our caller’s name, number and email</span>. On that call we go through what we need from you, and then you get the written price.</dd></div>
+  </dl></div>
+</div></section>
 <script src="quotes.js"></script>
 <script>
 const el = (tag, cls, ...kids) => { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...kids); return n; };
@@ -51,11 +74,14 @@ function draw() {
     done.onclick = () => { saveRequests(loadRequests().map(x => x.id === r.id ? { ...x, called: !x.called } : x)); draw(); };
     const fresh = seen ? !seen.has(r.id) : Date.now() - r.at < 15000;
     return el('li', [r.called && 'called', fresh && 'fresh'].filter(Boolean).join(' '),
-      spotPicture(r.spot),
+      photoOf(r)[0] || el('span', 'none', 'No photo'),
       el('div', '', el('p', 'when', el('b', r.when === 'now' ? 'now' : '', WHEN[r.when] || ''), ', ' + ago(r.at).replace('Just', 'just')), el('h2', '', SPOTS[r.spot] || ''), el('p', 'who', `${r.name}, ${r.phone}, ZIP ${r.zip}`)),
       el('div', 'acts', call, done));
   }));
   seen = new Set(all.map(r => r.id));
+  const n = [...all].sort((a, b) => b.at - a.at)[0];
+  document.getElementById('subject').textContent = `${WHEN[n.when]}: ${SPOTS[n.spot]}, ZIP ${n.zip}`;
+  document.getElementById('body').textContent = `${n.name}\n${n.phone}\n${n.photo ? 'Photo attached' : 'No photo'}`;
 }
 draw();
 addEventListener('storage', draw);
