@@ -57,6 +57,7 @@ async function start() {
   window.roofNearest = (x, y) => roof.nearest(x, y);
   if (window.marked) window.roofMark(window.marked);
 
+  gsap.fromTo(roof.state, { near: 1 }, { near: 0, duration: 2.8, ease: 'power3.inOut' });
   const hero = document.querySelector('[data-view=hero]');
   gsap.timeline({ defaults: { ease: 'power4.out' } })
     .from(words(hero.querySelector('h1')), { yPercent: 105, duration: 1.1, stagger: .07 })
@@ -78,4 +79,11 @@ async function start() {
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); stop(); }, { once: true });
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
 }
-if (!still || shots) start().catch(e => { console.warn('3D roof not available, showing pictures.', e); root.classList.remove('gl'); });
+// Say why it is not moving, instead of looking like a flat picture.
+const note = document.getElementById('note');
+const go = () => start().catch(e => { console.warn('3D roof not available, showing pictures.', e); root.classList.remove('gl'); note.textContent = 'This browser cannot show 3D, so these are pictures.'; });
+if (!still || shots) go();
+else {
+  const b = document.createElement('button'); b.textContent = 'Play the rain'; b.onclick = () => { note.textContent = ''; go(); };
+  note.append('Motion is turned off on this device. ', b);
+}

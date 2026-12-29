@@ -252,19 +252,34 @@ export async function createRoof(canvas) {
   }));
   spill.position.set(-2.7, gy + .012 - 1.45, gz + .138); scene.add(spill);
 
-  // Rain: short streaks in a box that travels with the camera.
-  const N = 4200, R = V(11, 9, 13), pos = new Float32Array(N * 6), rx = new Float32Array(N * 6);
-  for (let i = 0; i < N; i++) { const p = [Math.random(), Math.random(), Math.random()], k = Math.random(); for (let e = 0; e < 2; e++) { pos.set(p, i * 6 + e * 3); rx.set([e, k, 0], i * 6 + e * 3); } }
-  const rainGeo = new THREE.BufferGeometry(); rainGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); rainGeo.setAttribute('aE', new THREE.BufferAttribute(rx, 3));
-  const rain = new THREE.LineSegments(rainGeo, new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, uniforms: { uTime: time, uCam: { value: V(0, 0, 0) }, uR: { value: R } },
-    vertexShader: `attribute vec3 aE;uniform float uTime;uniform vec3 uCam,uR;varying float vA;
-      void main(){vec3 p=position*uR;float sp=8.5+aE.y*3.;p.y-=uTime*sp;p.x+=uTime*1.1;p=mod(p-uCam,uR)-uR*.5+uCam;
-      p.y-=aE.x*(.13+aE.y*.12);p.x+=aE.x*.022;vec4 mv=viewMatrix*vec4(p,1.);
-      vA=smoothstep(.7,2.2,-mv.z)*smoothstep(7.5,4.,-mv.z)*(.35+aE.y*.65);gl_Position=projectionMatrix*mv;}`,
-    fragmentShader: 'varying float vA;void main(){gl_FragColor=vec4(.88,.92,.94,vA*.34);}',
+  // Rain: thin strips in a box that travels with the camera. Dark against the sky, bright against the roof, as in life.
+  const N = 5200, R = V(11, 9, 13), pos = [], rx = [], idx = [];
+  for (let i = 0; i < N; i++) { const p = [Math.random(), Math.random(), Math.random()], k = Math.random(); for (let e = 0; e < 4; e++) { pos.push(...p); rx.push(e >> 1, k, e % 2 * 2 - 1); } idx.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3); }
+  const rainGeo = new THREE.BufferGeometry(); rainGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); rainGeo.setAttribute('aE', new THREE.Float32BufferAttribute(rx, 3)); rainGeo.setIndex(idx);
+  const rain = new THREE.Mesh(rainGeo, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uTime: time, uCam: { value: V(0, 0, 0) }, uR: { value: R } },
+    vertexShader: `attribute vec3 aE;uniform float uTime;uniform vec3 uCam,uR;varying float vA,vSky,vX;
+      void main(){vec3 p=position*uR;float sp=7.5+aE.y*3.;p.y-=uTime*sp;p.x+=uTime*1.1;p=mod(p-uCam,uR)-uR*.5+uCam;
+      float len=.2+aE.y*.2;p.y-=aE.x*len;p.x+=aE.x*len*.14;vec4 mv=viewMatrix*vec4(p,1.);mv.x+=aE.z*max(.0022,-mv.z*.0009);
+      vX=aE.z;vSky=smoothstep(-.02,.06,(p.y-uCam.y)/length(p-uCam));
+      vA=smoothstep(.6,1.6,-mv.z)*smoothstep(7.,3.5,-mv.z)*(.4+aE.y*.6);gl_Position=projectionMatrix*mv;}`,
+    fragmentShader: 'varying float vA,vSky,vX;void main(){gl_FragColor=vec4(mix(vec3(.93,.96,.98),vec3(.36,.41,.45),vSky),vA*(1.-vX*vX*.7)*mix(.62,.55,vSky));}',
   }));
   rain.frustumCulled = false; scene.add(rain);
+
+  // Drops hitting the shingles: each point lands somewhere new every time.
+  const hits = new THREE.BufferGeometry(); hits.setAttribute('position', new THREE.Float32BufferAttribute(Array.from({ length: 3600 * 3 }, Math.random), 3));
+  const splash = new THREE.Points(hits, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, uniforms: { uTime: time, uPx: { value: 1 } },
+    vertexShader: `uniform float uTime,uPx;varying float vP;${NOISE}
+      void main(){float c=uTime*(1.6+position.z)+position.x*9.;vP=fract(c)*2.2;vec2 k=position.xy*37.+floor(c)*vec2(.37,.71);
+      float x=mix(-6.3,6.3,h2(k)),z=mix(.1,4.3,h2(k+5.));float y=${EAVE}.+${T.toFixed(5)}*max(4.-z,2.5-abs(x-2.5));
+      vec4 mv=viewMatrix*vec4(x,y+.05,z,1.);gl_Position=projectionMatrix*mv;gl_PointSize=vP>1.?0.:clamp((.05+.05*position.z)*uPx/-mv.z,2.,70.);}`,
+    fragmentShader: `varying float vP;void main(){vec2 p=(gl_PointCoord-.5)*2.;float d=length(p*vec2(1.,2.1)-vec2(0.,.5));
+      float ring=1.-smoothstep(.0,.16,abs(d-.15-.7*vP));float up=1.-smoothstep(.05,.16,length(p-vec2(.1,.2-1.5*vP*(1.-vP)*1.6)));
+      gl_FragColor=vec4(.92,.95,.97,(ring*.5+up*.8)*(1.-vP));}`,
+  }));
+  splash.frustumCulled = false; scene.add(splash);
 
   // The marking-crayon circle the visitor draws.
   const mark = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 2.7), new THREE.ShaderMaterial({
@@ -290,15 +305,16 @@ export async function createRoof(canvas) {
   const ease = x => x * x * x * (x * (x * 6 - 15) + 10), a = V(0, 0, 0), b = V(0, 0, 0), look = V(0, 0, 0);
   let w = 1, h = 1, tall = false, ratio = 1;
   const set = (v, name, part) => v.fromArray(VIEWS[name][tall ? 'm' + part : part]);
-  const state = { p: 0, x: 0, y: 0 };
+  const state = { p: 0, x: 0, y: 0, near: 0 }; // near: 1 starts close to the roof, 0 is the normal place
   function render(t) {
     time.value = t;
     const i = Math.min(ORDER.length - 2, Math.floor(state.p)), k = ease(THREE.MathUtils.clamp(state.p - i, 0, 1));
     set(a, ORDER[i], 'p'); set(b, ORDER[i + 1], 'p'); cam.position.lerpVectors(a, b, k);
     cam.position.y += Math.sin(k * Math.PI) * .5;
     set(a, ORDER[i], 't'); set(b, ORDER[i + 1], 't'); look.lerpVectors(a, b, k);
+    if (state.near) { cam.position.lerp(look, state.near * .5); look.y -= state.near * 1.2; }
     const reach = cam.position.distanceTo(look) * .03;
-    cam.position.x += state.x * reach; cam.position.y -= state.y * reach * .6;
+    cam.position.x += (state.x + Math.sin(t * .32) * .9) * reach; cam.position.y -= (state.y + Math.sin(t * .23) * .5) * reach * .6;
     cam.lookAt(look); dome.position.copy(cam.position); rain.material.uniforms.uCam.value.copy(cam.position);
     renderer.render(scene, cam);
   }
@@ -306,6 +322,7 @@ export async function createRoof(canvas) {
     w = width; h = height; ratio = dpr; tall = w / h < .85;
     renderer.setPixelRatio(ratio); renderer.setSize(w, h, false);
     cam.aspect = w / h; cam.fov = tall ? 42 : w / h < 1.4 ? 40 : 34; cam.updateProjectionMatrix();
+    splash.material.uniforms.uPx.value = h * ratio / (2 * Math.tan(cam.fov * Math.PI / 360));
   }
   // The nearest problem to a tap on the screen.
   function nearest(x, y) {
